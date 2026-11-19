@@ -12,7 +12,7 @@ const GAME_TITLES: Record<GameKey, string> = {
   'riddle-master': 'Riddle Master',
 };
 
-export function GameResult({ result }: { result: RoundResult }) {
+export function GameResult({ result, practice = false }: { result: RoundResult; practice?: boolean }) {
   const { user, signIn } = useAuth();
   const [shareLabel, setShareLabel] = useState('Share result');
   const solved = result.outcome === 'won';
@@ -22,7 +22,8 @@ export function GameResult({ result }: { result: RoundResult }) {
     const attemptText = result.attempts === 0
       ? 'without a guess'
       : `in ${result.attempts} ${result.attempts === 1 ? 'guess' : 'guesses'}`;
-    const text = `Qurator ${GAME_TITLES[result.game]} · ${result.date} · ${outcome} ${attemptText}.`;
+    const modeText = practice ? ' (practice)' : '';
+    const text = `Qurator ${GAME_TITLES[result.game]} · ${result.date} · ${outcome} ${attemptText}${modeText}.`;
     try {
       if (navigator.share) {
         await navigator.share({ text });
@@ -69,7 +70,7 @@ export function GameResult({ result }: { result: RoundResult }) {
           )}
         </div>
 
-        {result.game === 'letter-ledger' && solved && (
+        {result.game === 'letter-ledger' && solved && !practice && (
           <LetterLedgerWinDistribution
             distribution={result.letterLedgerWinDistribution ?? []}
             attempts={result.attempts}
@@ -83,7 +84,14 @@ export function GameResult({ result }: { result: RoundResult }) {
         </button>
       </div>
 
-      {user && result.stats ? (
+      {practice ? (
+        <div className="p-5 rounded-2xl border border-white/[0.07] bg-white/[0.025]">
+          <h3 className="font-semibold text-foreground">Practice round</h3>
+          <p className="mt-1 text-sm text-foreground-muted">
+            Practice rounds don&apos;t change your XP, streaks or today&apos;s result.
+          </p>
+        </div>
+      ) : user && result.stats ? (
         <div className="p-5 rounded-2xl border border-white/[0.07] bg-white/[0.025]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <div>

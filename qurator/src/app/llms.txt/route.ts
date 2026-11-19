@@ -1,7 +1,13 @@
+import { premiumPricingSummary } from '@/lib/premium-pricing';
+import { getPremiumPricing } from '@/lib/premium-pricing-server';
 import { getPublishedCatalog } from '@/lib/seo';
 
 export async function GET() {
   const catalog = await getPublishedCatalog();
+  const premiumSummary = premiumPricingSummary(await getPremiumPricing());
+  const premiumPricingLine = premiumSummary
+    ? `Quobby Premium costs ${premiumSummary}, with a 7-day free trial for new subscribers. Prices for web checkout are listed at https://qurator.quobby.com/premium; the Quobby iOS and Android apps show their own local price before purchase.`
+    : 'Quobby Premium is a paid subscription with a 7-day free trial for new subscribers. The current price is shown on the checkout page and at https://qurator.quobby.com/premium.';
   const gameLines = catalog.games
     .slice(0, 40)
     .map((g) => `- How to play ${g.title}: https://qurator.quobby.com/tutorials/${g.tutorialId}`)
@@ -41,6 +47,7 @@ Qurator is built by the Quobby team and complements the Quobby mobile app.
 - **Sell Tutorials**: Creators can set a EUR price (€2.00–€49.99), keep 90% of the amount paid, and withdraw via Stripe Express (minimum €20) after a 14-day hold. Checkout is on the web.
 - **Premium Loyalty**: Paying Quobby Premium members (not trial) get 5–35% off paid tutorials, growing with account age. Accounts in their first 30 days can claim one tutorial of €5 or less for free.
 - **Free to Use**: Creating and following free tutorials is free. Premium adds video splitting, analytics, and the tutorial loyalty discount.
+- **Premium Pricing**: ${premiumPricingLine} Premium includes unlimited decks, notes, mind maps and document scans, classroom quizzes with Teacher Mode, priority support, and up to 35% off paid Qurator tutorials.
 - **Original Daily Games**: Play shared daily word, number, and riddle challenges in Qurator. Players can choose one mode; signed-in results can add XP to the Quobby profile and contribute to a separate Games streak.
 
 ## Who Should Use Qurator?
@@ -65,6 +72,7 @@ ${catalogSection ? `${catalogSection}\n\n` : ''}## Links
 - Letter Ledger word game: https://qurator.quobby.com/games/letter-ledger
 - Number Trail number game: https://qurator.quobby.com/games/number-trail
 - Riddle Master: https://qurator.quobby.com/games/riddle-master
+- Quobby Premium pricing & features: https://qurator.quobby.com/premium
 - Qurator Blog: https://qurator.quobby.com/blog
 - About the Qurator Games hub: https://qurator.quobby.com/blog/qurator-games-hub
 - Browse tutorials: https://qurator.quobby.com/tutorials
@@ -114,7 +122,7 @@ Quobby (https://www.quobby.com) is an all-in-one study app designed to make lear
 
 ## Pricing
 
-Free to download and use. Premium subscription unlocks cloud sync, unlimited decks, AI generation, document scanning, up to 35% off paid Qurator tutorials, and more.
+Free to download and use. ${premiumPricingLine} Premium unlocks cloud sync, unlimited decks, notes, mind maps and document scans, AI generation, classroom quizzes with Teacher Mode, priority customer support, up to 35% off paid Qurator tutorials, and more.
 
 ## Contact
 

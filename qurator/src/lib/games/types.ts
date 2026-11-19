@@ -171,6 +171,16 @@ export interface DailyGameResponse extends PublicChallenge {
   profileCompletion: null | { outcome: GameOutcome };
 }
 
+export interface GameArchiveEntry {
+  date: string;
+  challengeId: string;
+  played: boolean;
+}
+
+export interface GameArchiveResponse {
+  entries: GameArchiveEntry[];
+}
+
 export interface RoundResult {
   game: GameKey;
   challengeId: string;

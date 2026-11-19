@@ -6,7 +6,7 @@ import {
   automaticLetterLedgerRedMark,
   canSubmitLetterLedgerGuess,
   letterLedgerKnownAbsentLetters,
-  letterLedgerManualMarkingKeys,
+  letterLedgerManualMarking,
   normalizeLetterLedgerGuess,
   resolveLetterLedgerMarks,
 } from '@/lib/games/letter-ledger-state';
@@ -47,7 +47,7 @@ export function LetterLedger({
   completed: boolean;
   onGuess: (guess: string) => Promise<boolean>;
   onGiveUp: () => void;
-  onLetterMarksChange: (letterKeys: string[], mark: LetterMark | null) => void;
+  onLetterMarksChange: (markings: Record<string, LetterMark | null>) => void;
   onClearLetterMarks: () => void;
 }) {
   const [value, setValue] = useState('');
@@ -125,7 +125,7 @@ export function LetterLedger({
                     aria-label={`Letter ${letter}, ${currentMark ?? 'unmarked'}.${automaticMark ? ' Marked absent from feedback.' : ` Click to ${nextMark ? `mark ${nextMark}` : 'clear the mark'}.`}`}
                     title={`Your note: ${currentMark ?? 'unmarked'}`}
                     disabled={busy || automaticMark}
-                    onClick={() => onLetterMarksChange(letterLedgerManualMarkingKeys(guesses, index, letterIndex), nextMark)}
+                    onClick={() => onLetterMarksChange(letterLedgerManualMarking(guesses, index, letterIndex, nextMark, letterMarks))}
                     className={`w-8 h-11 sm:w-10 sm:h-11 shrink-0 rounded-lg border flex items-center justify-center font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/70 disabled:cursor-default ${currentMark ? letterMarkClasses[currentMark] : 'bg-white/[0.07] border-white/[0.08] text-foreground'}`}
                   >
                     {letter}

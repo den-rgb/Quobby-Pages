@@ -4,7 +4,7 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import type { NextRequest } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
-import { createChallengeForDate, getUtcDate } from './challenges';
+import { createChallengeForDate, getUtcDate, isGameKey } from './challenges';
 import { resolveProfileId } from './auth';
 import { GAME_KEYS } from './types';
 import { letterLedgerWinDistribution, toPublicChallengeData, type GameKey, type GameOutcome, type GameProfileStats, type PublicChallenge, type StoredChallenge } from './types';
@@ -32,6 +32,44 @@ function fromRow(row: ChallengeRow): StoredChallenge {
   };
 }
 
+/** How many previous days stay replayable as practice puzzles. */
+export const GAME_ARCHIVE_DAYS = 30;
+
+export interface GameArchiveEntry {
+  date: string;
+  challengeId: string;
+  played: boolean;
+}
+
+function addUtcDays(date: string, days: number): string {
+  const timestamp = Date.parse(`${date}T00:00:00.000Z`);
+  return new Date(timestamp + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+export function parsePuzzleDate(value: string | null): string | null {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return parsed.toISOString().slice(0, 10) === value ? value : null;
+}
+
+export function isPracticeDate(date: string): boolean {
+  return date !== getUtcDate();
+}
+
+/** Past dates are replayable while they sit inside the practice window. */
+export function isArchivedDate(date: string): boolean {
+  const today = getUtcDate();
+  return date < today && date >= addUtcDays(today, -GAME_ARCHIVE_DAYS);
+}
+
+export function parseChallengeId(value: string): { game: GameKey; date: string } | null {
+  const [prefix, game, date] = value.split(':');
+  if (prefix !== 'qurator' || !game || !date || !isGameKey(game)) return null;
+  const parsed = parsePuzzleDate(date);
+  return parsed && parsed === date ? { game, date } : null;
+}
+
 async function loadChallenge(game: GameKey, date: string): Promise<StoredChallenge | null> {
   const admin = supabaseAdmin();
   const { data, error } = await admin
@@ -45,7 +83,11 @@ async function loadChallenge(game: GameKey, date: string): Promise<StoredChallen
 }
 
 export async function getDailyChallenge(game: GameKey): Promise<StoredChallenge> {
-  const date = getUtcDate();
+  return getChallengeForDate(game, getUtcDate());
+}
+
+/** Loads a stored puzzle for a date, generating it deterministically when missing. */
+export async function getChallengeForDate(game: GameKey, date: string): Promise<StoredChallenge> {
   const existing = await loadChallenge(game, date);
   if (existing) return existing;
 
@@ -76,7 +118,36 @@ export async function getChallengeById(challengeId: string): Promise<StoredChall
     .eq('challenge_id', challengeId)
     .maybeSingle();
   if (error) throw new Error(`Challenge lookup failed: ${error.message}`);
-  return data ? fromRow(data as ChallengeRow) : null;
+  if (data) return fromRow(data as ChallengeRow);
+
+  // Practice rounds reference past dates that were never played, so rebuild
+  // the deterministic puzzle for archive dates only.
+  const parsed = parseChallengeId(challengeId);
+  if (!parsed || !isArchivedDate(parsed.date)) return null;
+  return getChallengeForDate(parsed.game, parsed.date);
+}
+
+export async function getGameArchive(game: GameKey, profileId: string | null): Promise<GameArchiveEntry[]> {
+  const today = getUtcDate();
+  const dates = Array.from({ length: GAME_ARCHIVE_DAYS }, (_, index) => addUtcDays(today, -(index + 1)));
+  const played = profileId ? await getPlayedArchiveDates(profileId, game, dates) : new Set<string>();
+  return dates.map((date) => ({
+    date,
+    challengeId: `qurator:${game}:${date}`,
+    played: played.has(date),
+  }));
+}
+
+async function getPlayedArchiveDates(profileId: string, game: GameKey, dates: string[]): Promise<Set<string>> {
+  const admin = supabaseAdmin();
+  const { data, error } = await admin
+    .from('qurator_game_completions')
+    .select('puzzle_date')
+    .eq('profile_id', profileId)
+    .eq('game_key', game)
+    .in('puzzle_date', dates);
+  if (error) throw new Error(`Game archive lookup failed: ${error.message}`);
+  return new Set((data ?? []).map((row) => String(row.puzzle_date)));
 }
 
 export function toPublicChallenge(challenge: StoredChallenge): PublicChallenge {

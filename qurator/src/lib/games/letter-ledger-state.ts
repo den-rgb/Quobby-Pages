@@ -35,22 +35,35 @@ export function automaticLetterLedgerRedMark(
   return isAllRedLetterLedgerWord(rows[rowIndex] ?? []) || knownAbsentLetters.has(letter.toUpperCase());
 }
 
-export function letterLedgerManualMarkingKeys(
+/**
+ * Marks the tapped tile and its matching letters in earlier guesses. A green
+ * letter only upgrades the same position in earlier guesses: the same letter in
+ * a different position stays yellow unless the player already noted that tile.
+ * A null mark clears every matching tile.
+ */
+export function letterLedgerManualMarking(
   guesses: readonly string[],
   selectedRowIndex: number,
   selectedLetterIndex: number,
-): string[] {
+  mark: LetterMark | null,
+  existingMarks: Readonly<Record<string, LetterMark>> = {},
+): Record<string, LetterMark | null> {
   const selectedLetter = guesses[selectedRowIndex]?.toUpperCase()[selectedLetterIndex];
-  if (!selectedLetter) return [];
+  if (!selectedLetter) return {};
 
-  const keys: string[] = [];
+  const markings: Record<string, LetterMark | null> = {};
   guesses.slice(0, selectedRowIndex).forEach((guess, rowIndex) => {
     [...guess.toUpperCase()].forEach((letter, letterIndex) => {
-      if (letter === selectedLetter) keys.push(`${rowIndex}:${letterIndex}`);
+      if (letter !== selectedLetter) return;
+      const key = `${rowIndex}:${letterIndex}`;
+      if (mark === null) markings[key] = null;
+      else if (mark !== 'green') markings[key] = mark;
+      else if (letterIndex === selectedLetterIndex) markings[key] = 'green';
+      else if (!(key in existingMarks)) markings[key] = 'yellow';
     });
   });
-  keys.push(`${selectedRowIndex}:${selectedLetterIndex}`);
-  return keys;
+  markings[`${selectedRowIndex}:${selectedLetterIndex}`] = mark;
+  return markings;
 }
 
 export function normalizeLetterLedgerGuess(input: string): string {

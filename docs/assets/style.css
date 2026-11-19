@@ -981,6 +981,26 @@ img {
   text-decoration-color: currentColor;
 }
 
+.blog-prose h3 {
+  color: var(--text-primary);
+  font-size: 1.12rem;
+  line-height: 1.4;
+  margin: 28px 0 8px;
+}
+
+.blog-prose ul {
+  padding-left: 22px;
+  margin-bottom: 20px;
+}
+
+.blog-prose li {
+  margin: 8px 0;
+}
+
+.blog-prose strong {
+  color: var(--text-primary);
+}
+
 .blog-table-wrap {
   margin: 32px 0 42px;
   overflow-x: auto;

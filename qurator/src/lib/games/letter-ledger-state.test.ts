@@ -6,7 +6,7 @@ import {
   canSubmitLetterLedgerGuess,
   letterLedgerDisplayDistribution,
   letterLedgerKnownAbsentLetters,
-  letterLedgerManualMarkingKeys,
+  letterLedgerManualMarking,
   normalizeLetterLedgerGuess,
   resolveLetterLedgerMarks,
 } from './letter-ledger-state.ts';
@@ -35,8 +35,22 @@ test('automatically marks all-red letters across earlier guesses', () => {
 
 test('applies a manual mark to matching letters in earlier guesses', () => {
   assert.deepEqual(
-    letterLedgerManualMarkingKeys(['crane', 'tears'], 1, 2),
-    ['0:2', '1:2'],
+    letterLedgerManualMarking(['crane', 'tears'], 1, 2, 'yellow'),
+    { '0:2': 'yellow', '1:2': 'yellow' },
+  );
+});
+
+test('keeps a green letter yellow in earlier guesses at another position', () => {
+  assert.deepEqual(
+    letterLedgerManualMarking(['rarer', 'broom', 'crane'], 2, 1, 'green'),
+    { '0:0': 'yellow', '0:2': 'yellow', '0:4': 'yellow', '1:1': 'green', '2:1': 'green' },
+  );
+});
+
+test('keeps a tile the player already noted when a green letter spreads', () => {
+  assert.deepEqual(
+    letterLedgerManualMarking(['rarer', 'broom', 'crane'], 2, 1, 'green', { '0:4': 'green' }),
+    { '0:0': 'yellow', '0:2': 'yellow', '1:1': 'green', '2:1': 'green' },
   );
 });
 

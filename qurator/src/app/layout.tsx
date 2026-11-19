@@ -1,4 +1,5 @@
 import { Footer } from '@/components/layout/footer';
+import { PremiumNudge } from '@/components/premium-nudge';
 import { Navbar } from '@/components/layout/navbar';
 import { ThemeProvider } from '@/components/theme-provider';
 import { AuthProvider } from '@/lib/auth';
@@ -107,6 +108,7 @@ export default function RootLayout({
             <Navbar />
             <main className="flex-1 pt-16">{children}</main>
             <Footer />
+            <PremiumNudge />
           </ThemeProvider>
         </AuthProvider>
         <Analytics />

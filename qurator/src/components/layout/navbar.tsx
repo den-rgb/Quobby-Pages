@@ -1,11 +1,10 @@
 'use client';
 
 import { QuratorLogo } from '@/components/layout/qurator-logo';
-import { PremiumUpsell } from '@/components/premium-upsell';
 import { ThemePicker } from '@/components/theme-picker';
 import { useAuth } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/client';
-import { BarChart3, Crown, Download, HelpCircle, LogOut, Menu, Palette, User, X } from 'lucide-react';
+import { BarChart3, Crown, Download, HelpCircle, LogOut, Menu, Palette, User, Video, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -28,7 +27,6 @@ function UserMenu() {
   const { user, loading, isAdmin, isPremium: authPremium, signIn, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [profile, setProfile] = useState<NavProfile | null>(null);
-  const [showUpsell, setShowUpsell] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   const handleClickOutside = useCallback((e: MouseEvent) => {
@@ -165,6 +163,16 @@ function UserMenu() {
           </Link>
           {isAdmin && (
             <Link
+              href="/admin/content-studio"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center gap-2 px-4 py-2.5 text-sm text-foreground-muted hover:text-foreground hover:bg-white/5 transition-colors"
+            >
+              <Video className="w-3.5 h-3.5" />
+              Content Studio
+            </Link>
+          )}
+          {isAdmin && (
+            <Link
               href="/admin"
               onClick={() => setMenuOpen(false)}
               className="flex items-center gap-2 px-4 py-2.5 text-sm text-foreground-muted hover:text-foreground hover:bg-white/5 transition-colors"
@@ -174,16 +182,14 @@ function UserMenu() {
             </Link>
           )}
           {!authPremium && !isAdmin && (
-            <button
-              onClick={() => {
-                setMenuOpen(false);
-                setShowUpsell(true);
-              }}
+            <Link
+              href="/premium"
+              onClick={() => setMenuOpen(false)}
               className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-yellow-400 hover:bg-yellow-400/10 transition-colors"
             >
               <Crown className="w-3.5 h-3.5" />
               Get Premium
-            </button>
+            </Link>
           )}
           <button
             onClick={() => {
@@ -196,10 +202,6 @@ function UserMenu() {
             Sign Out
           </button>
         </div>
-      )}
-
-      {showUpsell && (
-        <PremiumUpsell onClose={() => setShowUpsell(false)} />
       )}
     </div>
   );
@@ -258,7 +260,6 @@ export function Navbar() {
   const pathname = usePathname();
   const { isPremium, isAdmin } = useAuth();
   const [open, setOpen] = useState(false);
-  const [showUpsell, setShowUpsell] = useState(false);
 
   const isEditor = pathname.startsWith('/create/');
 
@@ -307,16 +308,16 @@ export function Navbar() {
             ))}
             {!isPremium && !isAdmin && (
               <li>
-                <button
-                  onClick={() => {
-                    setOpen(false);
-                    setShowUpsell(true);
-                  }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] text-sm font-semibold bg-yellow-400/15 text-yellow-400 border border-yellow-400/20 hover:bg-yellow-400/25 hover:-translate-y-0.5 transition-all"
+                <Link
+                  href="/premium"
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] text-sm font-semibold bg-yellow-400/15 text-yellow-400 border border-yellow-400/20 hover:bg-yellow-400/25 hover:-translate-y-0.5 transition-all ${
+                    pathname === '/premium' ? 'ring-1 ring-yellow-400/40' : ''
+                  }`}
+                  onClick={() => setOpen(false)}
                 >
                   <Crown className="w-3.5 h-3.5" />
                   Get Premium
-                </button>
+                </Link>
               </li>
             )}
             <li className="relative group">
@@ -364,10 +365,6 @@ export function Navbar() {
           </ul>
         </div>
       </nav>
-
-      {showUpsell && (
-        <PremiumUpsell onClose={() => setShowUpsell(false)} />
-      )}
     </>
   );
 }

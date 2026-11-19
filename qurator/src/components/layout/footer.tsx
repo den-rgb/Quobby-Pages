@@ -51,6 +51,14 @@ export function Footer() {
             </Link>
           </li>
           <li>
+            <Link
+              href="/premium"
+              className="text-foreground-muted text-sm hover:text-foreground transition-colors"
+            >
+              Premium Pricing
+            </Link>
+          </li>
+          <li>
             <a
               href="https://www.quobby.com/support"
               target="_blank"

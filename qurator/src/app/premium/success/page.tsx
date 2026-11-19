@@ -17,8 +17,9 @@ export default function PremiumSuccessPage() {
           </h1>
         </div>
         <p className="text-foreground-muted mb-8">
-          Your subscription is now active. All premium features are unlocked -
-          larger video uploads, video splitting, and tutorial analytics.
+          Your subscription is now active. All Premium features are unlocked across
+          Qurator and the Quobby app - including larger video uploads, video splitting,
+          tutorial analytics and up to 35% off paid tutorials.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link

@@ -16,12 +16,13 @@ Quobby (https://www.quobby.com) is an all-in-one study app designed to make lear
 - **Handwritten Notes**: Create notes with pen, pencil, marker, and highlighter tools. Use templates, shapes, rulers, and themed backgrounds. Export as image or PDF.
 - **Habit Tracker**: Build study habits with daily tracking, streaks, and calendar views.
 - **Focus Timer**: Pomodoro and Full Block mode with app blocking. Track on Lock Screen and Dynamic Island via Live Activity (iOS).
-- **Group Study**: Challenge friends in real-time sessions with a 6-digit code. Private Sessions and Classroom Quizzes with live leaderboards and Teacher Mode.
+- **The Classroom (Premium only, for teachers and students)**: Both creating a classroom (teacher) and joining one (student) require Quobby Premium. Teachers share a 6-character join code or invite friends, publish flashcard decks, and assign quizzes, flashcard sessions or typing practice with instructions and due dates. Per-student insights show daily study time, cards reviewed, quiz average, quiz time, flashcard responses and assignment history (completed, pending, overdue). Enrolled students get reminders 24 hours and 1 hour before work is due, and earn XP on assigned quizzes. Available on iOS and Android since v3.1.0.
+- **Group Study & Live Classroom Quizzes (free)**: Separate from The Classroom and free for all users. Game-show style, Kahoot-like live quizzes built from flashcards. Students join with a 6-digit code, answer timed multiple-choice questions (10–45 seconds each), and score more points for speed and streaks on a live leaderboard. Teacher Mode lets the host run the quiz without answering or appearing on the leaderboard. Hosting, Teacher Mode and joining as a player are all free; no classroom or Premium is needed. Private Sessions let study groups practise together by typing or multiple choice.
 - **Mind Maps**: Visualise and organise knowledge with interactive mind maps.
 - **Gamification**: XP, levels, 25 achievements, global leaderboards, daily challenges, and daily prize boxes with themes, avatars, frames, and boosts.
 - **Import**: Import from Anki, Quizlet, or CSV/JSON files.
 - **Community Decks**: Browse, download, rate, and share flashcard decks with learners worldwide.
-- **Dyslexia Support**: Dyslexia fonts, bionic reading, reading tints, syllable hints, reading ruler, and calm study mode.
+- **Dyslexia Support & Accessibility**: Dyslexia-friendly fonts, adjustable text size, letter spacing and line spacing, bionic reading, reading tints (cream, blue, green, pink, yellow), syllable hints, reading ruler, and calm study mode. Read Aloud with word highlighting on iOS.
 - **Available in 7 Languages**: English, Chinese, French, German, Spanish, Polish, and Ukrainian.
 
 ## Blog
@@ -29,6 +30,7 @@ Quobby (https://www.quobby.com) is an all-in-one study app designed to make lear
 The Quobby blog shares product guides and practical comparisons about study tools and learning workflows.
 
 - Blog index: https://www.quobby.com/blog/
+- Quobby Classroom: Assign Flashcards, Run Live Quizzes and Track Student Progress — classroom tools for teachers and students, live game-show style quizzes with Teacher Mode, and accessibility features: https://www.quobby.com/blog/quobby-classroom-for-teachers-and-students.html
 - November 2026 update — Daily Games, Alphabet Practice, and study improvements for iOS and Android: https://www.quobby.com/blog/quobby-latest-update.html
 - October 2026 update — Alphabet Practice decks, spoken letter pronunciation, deck editing and deletion, and Android card style carryover: https://www.quobby.com/blog/alphabet-practice-update.html
 - Quobby vs. Quizlet, Anki, and Duolingo: One App for More of Your Study Day: https://www.quobby.com/blog/quobby-vs-quizlet-anki-duolingo.html
@@ -37,7 +39,8 @@ The Quobby blog shares product guides and practical comparisons about study tool
 
 - Students preparing for exams
 - Language learners building vocabulary
-- Teachers creating classroom quizzes
+- Teachers running classrooms, assigning flashcard work with due dates, tracking student progress, and hosting live class quizzes
+- Students who need to join a class and keep up with assigned work
 - Anyone building study habits
 - Learners who benefit from accessibility features (dyslexia support, reading aids)
 
@@ -58,7 +61,7 @@ Qurator (https://qurator.quobby.com) is a free, community-driven platform for cr
 
 ## Pricing
 
-Free to download and use. Premium subscription unlocks cloud sync, unlimited decks, AI generation, document scanning, and more.
+Free to download and use. Free users get live group quizzes (Classroom Quizzes) with Teacher Mode, Private Sessions and all accessibility tools. Premium subscription unlocks cloud sync, unlimited decks, notes, mind maps and document scans, AI generation, the Classroom (creating a classroom as a teacher or joining one as a student, assignments with due dates, and student progress tracking), priority customer support, and more.
 
 ## Contact
 

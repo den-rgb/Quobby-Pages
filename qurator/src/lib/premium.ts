@@ -47,13 +47,23 @@ export const PREMIUM_FEATURES = [
   },
   {
     category: 'Quobby App',
-    title: 'Cloud sync',
-    description: 'Sync your data across all your devices.',
+    title: 'Unlimited notes',
+    description: 'Write and store unlimited handwritten notes with every pen, highlighter, shape and template.',
   },
   {
     category: 'Quobby App',
-    title: 'Mind maps on desktop',
-    description: 'Create and edit synced mind maps on a larger canvas.',
+    title: 'Unlimited mind maps',
+    description: 'Create unlimited mind maps, and open, edit and sync them on a larger canvas in the browser.',
+  },
+  {
+    category: 'Quobby App',
+    title: 'Cloud sync',
+    description: 'Sync your decks, notes, mind maps and progress across all your devices.',
+  },
+  {
+    category: 'Quobby App',
+    title: 'Classroom quizzes',
+    description: 'Run classroom quizzes with live leaderboards and Teacher Mode.',
   },
   {
     category: 'Quobby App',
@@ -72,17 +82,17 @@ export const PREMIUM_FEATURES = [
   },
   {
     category: 'Quobby App',
-    title: 'Import decks',
-    description: 'Import flashcards from Anki, Quizlet, CSV, and JSON.',
-  },
-  {
-    category: 'Quobby App',
     title: 'Profile customization',
-    description: 'Custom avatar and name colors.',
+    description: 'Custom avatar and name colours.',
   },
   {
     category: 'Quobby App',
     title: 'Streak saves & shields',
     description: '3 streak saves and 3 streak shields to protect your progress.',
+  },
+  {
+    category: 'Quobby App',
+    title: 'Premium customer support',
+    description: 'Get priority help from the Quobby team whenever you need it.',
   },
 ] as const;

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { rateLimit } from '@/lib/rate-limit';
-import { isGameKey } from '@/lib/games/challenges';
+import { getUtcDate, isGameKey } from '@/lib/games/challenges';
 import { GameValidationError, validateTranscript } from '@/lib/games/validation';
 import {
   awardGameCompletion,
@@ -73,6 +73,12 @@ export async function POST(request: NextRequest) {
       rewarded: false,
       xpAwarded: 0,
     };
+
+    // Past puzzles are practice only: they never create a completion, award XP
+    // or move the streak.
+    if (challenge.date !== getUtcDate()) {
+      return NextResponse.json(terminal);
+    }
 
     const profileId = await getSignedInProfileId(request);
     if (!profileId) {

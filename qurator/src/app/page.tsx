@@ -1,6 +1,10 @@
+import { PremiumPricingTiers } from '@/components/premium-pricing-tiers';
+import { formatPremiumPlanPrice, premiumPricingSummary } from '@/lib/premium-pricing';
+import { getPremiumPricing } from '@/lib/premium-pricing-server';
 import { getPublishedCatalog, type PublishedCatalog } from '@/lib/seo';
 import {
   ChevronDown,
+  Crown,
   Download,
   Euro,
   Film,
@@ -185,6 +189,9 @@ function withCatalogFaqs(catalog: PublishedCatalog) {
   });
 }
 
+// Premium prices come from Stripe; refresh the cached page hourly.
+export const revalidate = 3600;
+
 const breadcrumbJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -200,7 +207,20 @@ const breadcrumbJsonLd = {
 
 export default async function Home() {
   const catalog = await getPublishedCatalog();
-  const pageFaqs = withCatalogFaqs(catalog);
+  const pricing = await getPremiumPricing();
+  const premiumSummary = premiumPricingSummary(pricing);
+  const monthlyLabel = pricing.monthly ? formatPremiumPlanPrice(pricing.monthly) : null;
+  const pageFaqs = [
+    ...(premiumSummary
+      ? [
+          {
+            question: 'How much does Quobby Premium cost?',
+            answer: `Quobby Premium is ${premiumSummary}, with a 7-day free trial for new subscribers. Cancel anytime. See qurator.quobby.com/premium for everything included.`,
+          },
+        ]
+      : []),
+    ...withCatalogFaqs(catalog),
+  ];
   const faqJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -258,6 +278,15 @@ export default async function Home() {
               Create a Tutorial
             </Link>
           </div>
+          {monthlyLabel && (
+            <p className="mt-7 text-sm text-foreground-faint">
+              Quobby Premium from{' '}
+              <Link href="/premium" className="font-semibold text-yellow-400 hover:text-yellow-300 transition-colors">
+                {monthlyLabel}
+              </Link>{' '}
+              &middot; {pricing.trialDays}-day free trial
+            </p>
+          )}
         </div>
       </section>
 
@@ -306,6 +335,38 @@ export default async function Home() {
               </details>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="px-6 py-20" id="premium">
+        <div className="max-w-[820px] mx-auto">
+          <div className="text-center mb-10">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-yellow-500/10 border border-yellow-500/20 rounded-full text-sm text-yellow-400 font-medium mb-5">
+              <Crown className="w-4 h-4" />
+              Quobby Premium
+            </div>
+            <h2 className="text-[clamp(1.75rem,4vw,2.5rem)] font-bold text-foreground tracking-tight mb-3">
+              Premium, priced upfront
+            </h2>
+            <p className="text-lg text-foreground-muted max-w-[560px] mx-auto">
+              Bigger video uploads, video splitting, analytics, unlimited decks, notes and
+              mind maps, classroom quizzes and up to 35% off paid tutorials - one
+              subscription across Qurator and the Quobby app.
+            </p>
+          </div>
+          {pricing.monthly || pricing.yearly ? (
+            <PremiumPricingTiers pricing={pricing} />
+          ) : (
+            <p className="text-center text-sm text-foreground-muted">
+              The current price is always shown on the checkout page before you confirm.
+            </p>
+          )}
+          <p className="text-center text-sm text-foreground-muted mt-6">
+            <Link href="/premium" className="font-medium text-yellow-400 hover:text-yellow-300 transition-colors">
+              See full Premium pricing &amp; features
+            </Link>
+            <span className="text-foreground-faint"> &middot; {pricing.trialDays}-day free trial for new subscribers</span>
+          </p>
         </div>
       </section>
 
