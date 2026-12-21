@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(xcodebuild -scheme QuobbyApp -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test -only-testing:QuobbyAppTests/RewardRevealQueueTests -only-testing:QuobbyAppTests/PremiumPromptManagerTests -only-testing:QuobbyAppTests/RewardPrizeBoxPresentationTests)",
+      "Bash(xcodebuild -scheme QuobbyApp -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test -only-testing:QuobbyAppTests/RewardRevealQueueTests -only-testing:QuobbyAppTests/PremiumPromptManagerTests)",
+      "Read(//tmp/**)",
+      "Skill(update-config)",
+      "Skill(update-config:*)",
+      "WebSearch"
+    ],
+    "additionalDirectories": [
+      "/Users/dmoskale/.claude",
+      "/Users/dmoskale/dev/QuobbyAndroid/app/src/main/java/com/quobby/app/ui/admin",
+      "/Users/dmoskale/dev/Quobby",
+      "/Users/dmoskale/dev/QuobbyAndroid/app/src/main/java/com/quobby/app/data/remote",
+      "/Users/dmoskale/dev/QuobbyAndroid/app/src/main/java/com/quobby/app/ui/onboarding",
+      "/Users/dmoskale/dev/QuobbyAndroid/app/src/test/java/com/quobby/app/ui/social",
+      "/tmp/sheriff",
+      "/private/tmp/sheriff",
+      "/tmp/sheriff2",
+      "/private/tmp/sheriff2"
+    ]
+  }
+}

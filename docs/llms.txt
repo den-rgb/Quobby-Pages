@@ -40,7 +40,7 @@ The Quobby blog shares product guides and practical comparisons about study tool
 
 - Students preparing for exams
 - Language learners building vocabulary
-- Teachers running classrooms, assigning flashcard work with due dates, tracking student progress, and hosting live class quizzes
+- Teachers running classrooms, assigning flashcard work with due dates, tracking student progress, and hosting live class quizzes. Schools can apply for a free Classroom pilot: https://www.quobby.com/pilot.html
 - Students who need to join a class and keep up with assigned work
 - Anyone building study habits
 - Learners who benefit from accessibility features (dyslexia support, reading aids)

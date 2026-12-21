@@ -1,4 +1,6 @@
 import { getTutorialPageSeo } from '@/lib/seo';
+import { stripMarkdown } from '@/lib/tutorial-navigation';
+import { PreHydrationOnly } from '@/components/pre-hydration-only';
 import type { Metadata } from 'next';
 
 interface Props {
@@ -73,12 +75,17 @@ export default async function TutorialLayout({ params, children }: Props) {
         <article className="max-w-4xl mx-auto px-6 pt-12 pb-2 text-foreground-secondary">
           <p className="text-xs font-semibold tracking-[0.18em] text-accent uppercase mb-3">Interactive tutorial</p>
           <h1 className="text-3xl md:text-4xl font-bold text-foreground tracking-tight mb-4">{seo.intro.title}</h1>
-          <p className="text-lg leading-relaxed max-w-3xl">{seo.intro.description}</p>
+          {seo.intro.description && (
+            <p className="text-lg leading-relaxed max-w-3xl">{stripMarkdown(seo.intro.description)}</p>
+          )}
+          {/* Server-rendered copy of the first step for crawlers; removed on hydration because the player renders it. */}
           {seo.intro.firstStep && (
-            <section className="mt-8 max-w-3xl border-l-2 border-accent/50 pl-5">
-              <h2 className="text-xl font-semibold text-foreground mb-2">{seo.intro.firstStep.heading}</h2>
-              <p className="leading-relaxed whitespace-pre-line">{seo.intro.firstStep.body}</p>
-            </section>
+            <PreHydrationOnly>
+              <section className="sr-only">
+                <h2>{stripMarkdown(seo.intro.firstStep.heading)}</h2>
+                <p className="whitespace-pre-line">{stripMarkdown(seo.intro.firstStep.body)}</p>
+              </section>
+            </PreHydrationOnly>
           )}
         </article>
       )}
