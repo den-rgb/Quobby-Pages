@@ -108,7 +108,7 @@ export default function TutorialsPage() {
     fetch('/api/categories', { cache: 'no-store' }).then((r) => r.json()).then(setCategories).catch(() => { });
     const supabase = createClient();
     supabase
-      .from('profiles')
+      .from('public_profiles')
       .select('display_name, avatar_emoji')
       .eq('id', DEMO_CREATOR_ID)
       .single()
@@ -142,7 +142,7 @@ export default function TutorialsPage() {
     const supabase = createClient();
     let q = supabase
       .from('tutorials')
-      .select('*, games(title, bgg_id, bgg_image_url, complexity, min_players, max_players), categories(name, slug), profiles!creator_id(display_name, avatar_emoji)')
+      .select('*, games(title, bgg_id, bgg_image_url, complexity, min_players, max_players), categories(name, slug), profiles:public_profiles!creator_id(display_name, avatar_emoji)')
       .eq('status', 'published');
 
     if (sortBy === 'popular') q = q.order('play_count', { ascending: false });

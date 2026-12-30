@@ -299,7 +299,7 @@ export default function ProfilePage() {
 
     const { data: notifData } = await supabase
       .from('notifications')
-      .select('id, type, message, is_read, created_at, from_user:profiles!notifications_from_user_id_fkey(display_name, avatar_emoji, avatar_background_color_hex)')
+      .select('id, type, message, is_read, created_at, from_user:public_profiles!from_user_id(display_name, avatar_emoji, avatar_background_color_hex)')
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .limit(50);

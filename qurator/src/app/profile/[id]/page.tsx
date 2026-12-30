@@ -46,7 +46,7 @@ export default function PublicProfilePage() {
     const supabase = createClient();
     setLoading(true);
     const { data: prof } = await supabase
-      .from('profiles')
+      .from('public_profiles')
       .select('id, display_name, avatar_emoji, avatar_background_color_hex, name_color_hex')
       .eq('id', profileId)
       .single();

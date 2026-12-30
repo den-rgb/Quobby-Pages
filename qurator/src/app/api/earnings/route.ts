@@ -32,6 +32,8 @@ export async function GET(request: NextRequest) {
           .select('tutorial_id, created_at, source, tutorials(title, is_paid, price_cents)')
           .eq('buyer_id', user.id)
           .is('refunded_at', null)
+          // Purchase records are kept after a tutorial is deleted; hide those from the library.
+          .not('tutorial_id', 'is', null)
           .order('created_at', { ascending: false }),
         sb
           .from('tutorial_purchases')

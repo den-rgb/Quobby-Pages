@@ -446,7 +446,7 @@ function CommentsSection({ tutorialId, creatorId }: { tutorialId: string; creato
     const supabase = createClient();
     const { data } = await supabase
       .from('tutorial_comments')
-      .select('*, profiles!user_id(display_name, avatar_emoji, avatar_background_color_hex)')
+      .select('*, profiles:public_profiles!user_id(display_name, avatar_emoji, avatar_background_color_hex)')
       .eq('tutorial_id', tutorialId)
       .order('created_at', { ascending: false });
     setComments((data as Comment[]) ?? []);
@@ -736,7 +736,7 @@ export default function TutorialPlayerPage() {
 
       const supabaseForProfile = createClient();
       supabaseForProfile
-        .from('profiles')
+        .from('public_profiles')
         .select('display_name, avatar_emoji, avatar_background_color_hex')
         .eq('id', demoData.tutorial.creator_id)
         .single()
@@ -784,7 +784,7 @@ export default function TutorialPlayerPage() {
       });
 
       const { data: creatorData } = await supabase
-        .from('profiles')
+        .from('public_profiles')
         .select('display_name, avatar_emoji, avatar_background_color_hex')
         .eq('id', tut.creator_id)
         .single();

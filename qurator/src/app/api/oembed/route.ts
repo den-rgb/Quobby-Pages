@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
     }
 
     const res = await fetch(
-      `${supabaseUrl}/rest/v1/tutorials?id=eq.${tutorialId}&status=eq.published&select=title,description,cover_image_url,creator_id,profiles!creator_id(display_name)`,
+      `${supabaseUrl}/rest/v1/tutorials?id=eq.${tutorialId}&status=eq.published&select=title,description,cover_image_url,creator_id,profiles:public_profiles!creator_id(display_name)`,
       {
         headers: {
           apikey: supabaseKey,

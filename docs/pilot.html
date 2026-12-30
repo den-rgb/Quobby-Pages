@@ -265,11 +265,7 @@
       <h2>Apply for the school pilot</h2>
       <p>Teachers, principals, guidance counsellors, TY coordinators and lecturers are all welcome.</p>
 
-      <form id="pilot-form" class="pilot-form" action="https://formsubmit.co/helpmequobby@gmail.com" method="POST">
-        <!-- FormSubmit configuration -->
-        <input type="hidden" name="_subject" value="New Quobby School Pilot application">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_next" value="https://www.quobby.com/pilot.html?submitted=1#apply">
+      <form id="pilot-form" class="pilot-form" action="https://xkatttkfpcgpmmpitnvr.supabase.co/functions/v1/pilot-application" method="POST">
         <input type="text" name="_honey" class="form-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
 
         <div class="form-row">
@@ -421,26 +417,33 @@
         var data = {};
         new FormData(form).forEach(function (value, key) { data[key] = value; });
         if (data._honey) return; // hidden field filled in: likely a bot
-        delete data._next;
-        data._replyto = data.email;
 
         button.disabled = true;
         button.textContent = 'Sending…';
         showStatus('', '');
 
-        fetch('https://formsubmit.co/ajax/helpmequobby@gmail.com', {
+        fetch('https://xkatttkfpcgpmmpitnvr.supabase.co/functions/v1/pilot-application', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
           body: JSON.stringify(data)
         })
-          .then(function (response) { return response.json(); })
+          .then(function (response) {
+            return response.json().catch(function () { return {}; });
+          })
           .then(function (result) {
-            if (String(result.success) !== 'true') throw new Error(result.message || 'Submission failed');
+            if (result.success !== true) {
+              var error = new Error(result.message || 'Submission failed');
+              error.fromServer = Boolean(result.message);
+              throw error;
+            }
             form.reset();
             showStatus(successMessage, 'success');
           })
-          .catch(function () {
-            showStatus('Something went wrong. Please try again or email helpmequobby@gmail.com.', 'error');
+          .catch(function (error) {
+            var message = error && error.fromServer
+              ? error.message + ' If this keeps happening, email helpmequobby@gmail.com.'
+              : 'Something went wrong. Please try again or email helpmequobby@gmail.com.';
+            showStatus(message, 'error');
           })
           .finally(function () {
             button.disabled = false;
