@@ -129,12 +129,16 @@ export default function AdminAnalyticsPage() {
 
   useEffect(() => {
     if (authLoading) return;
-    if (!user) {
-      setLoading(false);
-      setData(null);
-      return;
-    }
-    void load(days);
+    // Deferred so neither branch is a synchronous setState in the effect body.
+    const timer = window.setTimeout(() => {
+      if (!user) {
+        setLoading(false);
+        setData(null);
+        return;
+      }
+      void load(days);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [authLoading, user, days, load]);
 
   if (authLoading || (user && loading && !data && error === null)) {

@@ -399,7 +399,7 @@ test('signs private source uploads with server-generated UUID paths', async (t) 
     const request = new Request(url, init);
     const path = new URL(request.url).pathname;
     assert.match(path, /^\/storage\/v1\/object\/upload\/sign\/content-studio\/uploads\/[0-9a-f-]{36}\/screen_recording\.mp4$/);
-    requests.push({ url: new URL(request.url), method: request.method, body: await request.json() });
+    requests.push({ url: new URL(request.url), method: request.method, body: await request.json(), headers: request.headers });
     return Response.json({ url: `${path}?token=one-use-token` });
   });
   const result = await studio.createSignedUploadUrl('screen recording.mp4');

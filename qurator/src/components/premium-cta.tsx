@@ -17,7 +17,7 @@ const DEFAULT_CLASS =
 
 /** Subscribe CTA that works before sign-in: it advertises the price, then hands off to checkout. */
 export function PremiumCta({ label, className, feature }: Props) {
-  const { user, isPremium, loading, signIn } = useAuth();
+  const { user, isPremium, loading, openSignIn } = useAuth();
   const [showUpsell, setShowUpsell] = useState(false);
 
   if (isPremium) {
@@ -36,7 +36,7 @@ export function PremiumCta({ label, className, feature }: Props) {
         disabled={loading}
         onClick={() => {
           if (user) setShowUpsell(true);
-          else void signIn('google');
+          else openSignIn();
         }}
         className={`${className ?? DEFAULT_CLASS} cursor-pointer disabled:opacity-60 disabled:cursor-default`}
       >

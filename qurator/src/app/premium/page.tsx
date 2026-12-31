@@ -44,7 +44,7 @@ function buildFaqs(pricing: PremiumPricing) {
     {
       question: 'What is included in Quobby Premium?',
       answer:
-        'Premium unlocks larger video uploads (up to 1 GB), video splitting, tutorial analytics and up to 35% off paid Qurator tutorials, plus Quobby app extras: unlimited decks and cards, unlimited notes, unlimited mind maps, unlimited document scans, cloud sync, classroom quizzes with Teacher Mode, AI vocabulary and AI document flashcards, profile customisation, streak saves, and priority customer support.',
+        'Premium unlocks larger video uploads (up to 1 GB), video splitting, tutorial analytics and up to 35% off paid Qurator tutorials, plus Quobby app extras: unlimited decks and cards, unlimited notes, unlimited mind maps, unlimited document scans, cloud sync, Classroom (create and join classrooms on the app and the web), AI vocabulary and AI document flashcards, profile customisation, streak saves, and priority customer support.',
     },
     {
       question: 'Does one Premium subscription cover Qurator and the Quobby app?',
@@ -143,7 +143,7 @@ export default async function PremiumPage() {
           <p className="text-[clamp(1.05rem,2vw,1.2rem)] text-foreground-muted max-w-[620px] mx-auto leading-relaxed">
             Premium powers up Qurator and the Quobby app: bigger video uploads, video
             splitting, tutorial analytics, up to 35% off paid tutorials, plus
-            unlimited decks, notes, mind maps and document scans, classroom quizzes,
+            unlimited decks, notes, mind maps and document scans, Classroom,
             and priority support.
           </p>
         </div>

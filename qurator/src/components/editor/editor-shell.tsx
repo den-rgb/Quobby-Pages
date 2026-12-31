@@ -56,7 +56,7 @@ export function EditorShell() {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [saveError, setSaveError] = useState<string | null>(null);
-  const { user, signIn } = useAuth();
+  const { user, openSignIn } = useAuth();
   const { tutorial, game, category, steps, connections, setTutorial, setGame, setCategory, isDirty } =
     useEditorStore();
   const [publishIssues, setPublishIssues] = useState<GraphIssue[]>([]);
@@ -193,7 +193,11 @@ export function EditorShell() {
   useEffect(() => {
     if (steps.length === 0) {
       const dismissed = sessionStorage.getItem('qurator-onboarding-dismissed');
-      if (!dismissed) setShowOnboarding(true);
+      if (!dismissed) {
+        // Deferred so this isn't a synchronous setState in the effect body.
+        const timer = window.setTimeout(() => setShowOnboarding(true), 0);
+        return () => window.clearTimeout(timer);
+      }
     }
   }, [steps.length]);
 
@@ -308,7 +312,7 @@ export function EditorShell() {
           disabled={saveStatus === 'saving'}
           onClick={async () => {
             if (!user) {
-              signIn();
+              openSignIn();
               return;
             }
             setSaveStatus('saving');
@@ -337,7 +341,7 @@ export function EditorShell() {
           disabled={saveStatus === 'saving'}
           onClick={async () => {
             if (!user) {
-              signIn();
+              openSignIn();
               return;
             }
             if (!tutorial) return;

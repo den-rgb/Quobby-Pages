@@ -7,6 +7,7 @@ import {
   getChallengeById,
   getLetterLedgerWinDistribution,
   getSignedInProfileId,
+  recordGameCompletionRound,
 } from '@/lib/games/server';
 
 export const runtime = 'nodejs';
@@ -87,6 +88,16 @@ export async function POST(request: NextRequest) {
 
     try {
       const reward = await awardGameCompletion(profileId, challenge, transcript.outcome, transcript.attempts);
+      // Best effort: the reward is already recorded, so a failed save must not
+      // turn this into a pending claim.
+      await recordGameCompletionRound(profileId, challenge, transcript.outcome, {
+        attempts: transcript.attempts,
+        answer: transcript.answer,
+        ...(transcript.solution ? { solution: transcript.solution } : {}),
+        feedback: transcript.feedback,
+      }).catch((roundError) => {
+        console.error('Game round save failed:', roundError instanceof Error ? roundError.message : 'unknown');
+      });
       const letterLedgerWinDistribution = challenge.game === 'letter-ledger' && transcript.outcome === 'won'
         ? await getLetterLedgerWinDistribution(profileId)
         : undefined;

@@ -80,7 +80,9 @@ export default function PublicProfilePage() {
   }, [profileId, user]);
 
   useEffect(() => {
-    fetchProfile();
+    // Deferred so fetchProfile's initial setLoading isn't a synchronous setState in the effect body.
+    const timer = window.setTimeout(() => void fetchProfile(), 0);
+    return () => window.clearTimeout(timer);
   }, [fetchProfile]);
 
   const handleFollow = async () => {

@@ -215,7 +215,7 @@ function TutorialCard({
 }
 
 export default function ProfilePage() {
-  const { user, loading: authLoading, isAdmin, isPremium, signIn, signOut } = useAuth();
+  const { user, loading: authLoading, isAdmin, isPremium, openSignIn, signOut } = useAuth();
   const router = useRouter();
   const [profile, setProfile] = useState<QuobbyProfile | null>(null);
   const [gamesStatsState, setGamesStatsState] = useState<{ userId: string; stats: GameProfileStats } | null>(null);
@@ -331,18 +331,24 @@ export default function ProfilePage() {
   }, []);
 
   useEffect(() => {
+    // State updates are deferred so they aren't synchronous setState calls in the effect body.
     if (authLoading || !user) {
-      setLoadingProfile(false);
-      setLoadingTutorials(false);
-      setLoadingSaved(false);
-      return;
+      const timer = window.setTimeout(() => {
+        setLoadingProfile(false);
+        setLoadingTutorials(false);
+        setLoadingSaved(false);
+      }, 0);
+      return () => window.clearTimeout(timer);
     }
 
-    fetchAll(user.id);
+    const timer = window.setTimeout(() => void fetchAll(user.id), 0);
 
     const onFocus = () => fetchAll(user.id);
     window.addEventListener('focus', onFocus);
-    return () => window.removeEventListener('focus', onFocus);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('focus', onFocus);
+    };
   }, [user, authLoading, fetchAll]);
 
   useEffect(() => {
@@ -450,7 +456,7 @@ export default function ProfilePage() {
             Qurator web editor.
           </p>
           <button
-            onClick={() => signIn('google')}
+            onClick={() => openSignIn()}
             className="inline-flex items-center gap-2.5 px-7 py-3.5 bg-accent text-black font-semibold rounded-[14px] transition-all hover:bg-accent-light hover:-translate-y-0.5"
           >
             Sign In

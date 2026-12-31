@@ -7,7 +7,7 @@ import { createClient } from '@/lib/supabase/server';
 import { createChallengeForDate, getUtcDate, isGameKey } from './challenges';
 import { resolveProfileId } from './auth';
 import { GAME_KEYS } from './types';
-import { letterLedgerWinDistribution, toPublicChallengeData, type GameKey, type GameOutcome, type GameProfileStats, type PublicChallenge, type StoredChallenge } from './types';
+import { completedRoundFromStored, legacyLetterLedgerRound, letterLedgerWinDistribution, toPublicChallengeData, type GameKey, type GameOutcome, type GameProfileStats, type ProfileGameCompletion, type PublicChallenge, type StoredChallenge, type StoredRoundResult } from './types';
 
 interface ChallengeRow {
   puzzle_date: string;
@@ -182,19 +182,49 @@ export async function getSignedInProfileId(request?: Pick<NextRequest, 'headers'
 
 export async function getProfileGameCompletion(
   profileId: string,
-  game: GameKey,
-  date: string,
-): Promise<null | { outcome: GameOutcome }> {
+  challenge: Pick<StoredChallenge, 'game' | 'challengeId' | 'date' | 'solution'>,
+): Promise<null | ProfileGameCompletion> {
   const admin = supabaseAdmin();
-  const { data, error } = await admin
+  const lookup = (columns: string) => admin
     .from('qurator_game_completions')
-    .select('outcome')
+    .select(columns)
     .eq('profile_id', profileId)
-    .eq('puzzle_date', date)
-    .eq('game_key', game)
-    .maybeSingle();
+    .eq('puzzle_date', challenge.date)
+    .eq('game_key', challenge.game)
+    .maybeSingle<{ outcome: string; round_result?: unknown; attempt_count?: unknown }>();
+  let { data, error } = await lookup('outcome, round_result, attempt_count');
+  // 42703 = undefined column: keep daily games working until the round_result migration is applied.
+  if (error?.code === '42703') ({ data, error } = await lookup('outcome'));
   if (error) throw new Error(`Game completion lookup failed: ${error.message}`);
-  return data ? { outcome: data.outcome as GameOutcome } : null;
+  if (!data) return null;
+
+  const outcome = data.outcome as GameOutcome;
+  const canRebuild = Boolean(data.round_result) || typeof data.attempt_count === 'number';
+  const distribution = canRebuild && challenge.game === 'letter-ledger' && outcome === 'won'
+    ? await getLetterLedgerWinDistribution(profileId).catch(() => undefined)
+    : undefined;
+  const round = completedRoundFromStored(challenge, outcome, data.round_result, distribution)
+    ?? legacyLetterLedgerRound(challenge, outcome, data.attempt_count, challenge.solution.answer, distribution);
+  return round ? { outcome, round } : { outcome };
+}
+
+/** Keeps the finished round with the completion. The first stored round wins. */
+export async function recordGameCompletionRound(
+  profileId: string,
+  challenge: Pick<StoredChallenge, 'game' | 'date'>,
+  outcome: GameOutcome,
+  round: StoredRoundResult,
+): Promise<void> {
+  const admin = supabaseAdmin();
+  const { error } = await admin
+    .from('qurator_game_completions')
+    .update({ round_result: round })
+    .eq('profile_id', profileId)
+    .eq('game_key', challenge.game)
+    .eq('puzzle_date', challenge.date)
+    .eq('outcome', outcome)
+    .is('round_result', null);
+  if (error) throw new Error(`Game round could not be stored: ${error.message}`);
 }
 
 export async function getCompletedGamesToday(profileId: string): Promise<GameKey[]> {

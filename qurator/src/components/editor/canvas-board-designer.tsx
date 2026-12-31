@@ -1021,18 +1021,22 @@ export function CanvasBoardDesigner() {
   const content = step?.content_json;
 
   const svgRef = useRef<SVGSVGElement>(null);
-  const [elements, setElements] = useState<CanvasElement[]>([]);
+  const [elements, setElements] = useState<CanvasElement[]>(() => content?.board_view?.canvas_elements ?? []);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [tool, setTool] = useState<Tool>('select');
   const [drag, setDrag] = useState<DragState>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [boardTitle, setBoardTitle] = useState('');
+  const [boardTitle, setBoardTitle] = useState(() => content?.board_view?.title ?? '');
   const [snapLines, setSnapLines] = useState<{ x?: number; y?: number }>({});
   const [refImage, setRefImage] = useState<string | null>(null);
   const [refOpacity, setRefOpacity] = useState(0.3);
   const refInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
+  // Reset the editor state when the step changes, keyed by step id (adjusted during
+  // render rather than in an effect). Initial values come from the lazy initialisers above.
+  const [syncedStepId, setSyncedStepId] = useState(stepId);
+  if (syncedStepId !== stepId) {
+    setSyncedStepId(stepId);
     if (content?.board_view) {
       setElements(content.board_view.canvas_elements ?? []);
       setBoardTitle(content.board_view.title ?? '');
@@ -1042,7 +1046,7 @@ export function CanvasBoardDesigner() {
     }
     setSelectedId(null);
     setTool('select');
-  }, [stepId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }
 
   const toSvg = useCallback(
     (clientX: number, clientY: number) => {

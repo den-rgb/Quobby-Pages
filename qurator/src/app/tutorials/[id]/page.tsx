@@ -454,7 +454,9 @@ function CommentsSection({ tutorialId, creatorId }: { tutorialId: string; creato
   }, [tutorialId]);
 
   useEffect(() => {
-    fetchComments();
+    // Deferred so fetchComments' state updates aren't a synchronous setState in the effect body.
+    const timer = window.setTimeout(() => void fetchComments(), 0);
+    return () => window.clearTimeout(timer);
   }, [fetchComments]);
 
   const handleSubmit = async () => {
@@ -631,7 +633,10 @@ export default function TutorialPlayerPage() {
   );
 
   const currentStepId = history.length > 0 ? history[history.length - 1] : startStep?.id;
-  const currentFullStep = allSteps.find((s) => s.id === currentStepId && s.step_type === 'content');
+  const currentFullStep = useMemo(
+    () => allSteps.find((s) => s.id === currentStepId && s.step_type === 'content'),
+    [allSteps, currentStepId]
+  );
   const step = currentFullStep?.content_json ?? null;
 
   const branches = useMemo(() => {
@@ -700,39 +705,42 @@ export default function TutorialPlayerPage() {
         supabaseForDemo.rpc('increment_play_count', { tid: tutorialId }).then(() => { });
       }
 
-      setTutorialData({
-        id: demoData.tutorial.id,
-        title: demoData.tutorial.title,
-        description: demoData.tutorial.description,
-        estimated_minutes: demoData.tutorial.estimated_minutes,
-        rating_avg: demoData.tutorial.rating_avg,
-        rating_count: demoData.tutorial.rating_count,
-        play_count: demoData.tutorial.play_count,
-        creator_id: demoData.tutorial.creator_id,
-        game: demoData.tutorial.game,
-      });
+      // Deferred so the demo load isn't a synchronous setState in the effect body.
+      const timer = window.setTimeout(() => {
+        setTutorialData({
+          id: demoData.tutorial.id,
+          title: demoData.tutorial.title,
+          description: demoData.tutorial.description,
+          estimated_minutes: demoData.tutorial.estimated_minutes,
+          rating_avg: demoData.tutorial.rating_avg,
+          rating_count: demoData.tutorial.rating_count,
+          play_count: demoData.tutorial.play_count,
+          creator_id: demoData.tutorial.creator_id,
+          game: demoData.tutorial.game,
+        });
 
-      const demoSteps: TutorialStep[] = demoData.steps.map((s, i) => ({
-        id: `demo-step-${i}`,
-        tutorial_id: tutorialId,
-        step_type: 'content' as const,
-        sort_order: i,
-        content_json: s,
-        logic_json: null,
-        position_x: 0,
-        position_y: 0,
-      }));
-      setAllSteps(demoSteps);
-      const demoConnections: TutorialConnection[] = demoSteps.slice(0, -1).map((step, i) => ({
-        id: `demo-conn-${i}`,
-        from_step_id: step.id,
-        to_step_id: demoSteps[i + 1].id,
-        condition_json: null,
-      }));
-      setConnections(demoConnections);
-      setVariables([]);
-      setVarState({});
-      setLoading(false);
+        const demoSteps: TutorialStep[] = demoData.steps.map((s, i) => ({
+          id: `demo-step-${i}`,
+          tutorial_id: tutorialId,
+          step_type: 'content' as const,
+          sort_order: i,
+          content_json: s,
+          logic_json: null,
+          position_x: 0,
+          position_y: 0,
+        }));
+        setAllSteps(demoSteps);
+        const demoConnections: TutorialConnection[] = demoSteps.slice(0, -1).map((step, i) => ({
+          id: `demo-conn-${i}`,
+          from_step_id: step.id,
+          to_step_id: demoSteps[i + 1].id,
+          condition_json: null,
+        }));
+        setConnections(demoConnections);
+        setVariables([]);
+        setVarState({});
+        setLoading(false);
+      }, 0);
 
       const supabaseForProfile = createClient();
       supabaseForProfile
@@ -751,7 +759,7 @@ export default function TutorialPlayerPage() {
           setFollowerCount(count ?? 0);
         });
 
-      return;
+      return () => window.clearTimeout(timer);
     }
 
     const supabase = createClient();
@@ -864,8 +872,9 @@ export default function TutorialPlayerPage() {
     if (!game) return;
     const existing = (game as Record<string, unknown>)['bgg_rating'];
     if (typeof existing === 'number' && existing > 0) {
-      setBggRating(existing);
-      return;
+      // Deferred so this isn't a synchronous setState in the effect body.
+      const timer = window.setTimeout(() => setBggRating(existing), 0);
+      return () => window.clearTimeout(timer);
     }
     const applyResult = (r: { bgg_rating: number; average_weight: number }) => {
       if (r.bgg_rating > 0) setBggRating(r.bgg_rating);

@@ -1,10 +1,11 @@
 'use client';
 
+import { AppleIcon, GoogleIcon } from '@/components/auth/sign-in-dialog';
 import { QuratorLogo } from '@/components/layout/qurator-logo';
 import { ThemePicker } from '@/components/theme-picker';
 import { useAuth } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/client';
-import { BarChart3, Crown, Download, HelpCircle, LogOut, Menu, Palette, User, Video, X } from 'lucide-react';
+import { BarChart3, Crown, Download, HelpCircle, LogOut, Mail, Menu, Palette, User, Video, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -12,6 +13,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 const links = [
   { href: '/tutorials', label: 'Browse Tutorials' },
   { href: '/mind-maps', label: 'Mind Maps' },
+  { href: '/classroom', label: 'Classroom' },
   { href: '/games', label: 'Games' },
   { href: '/blog', label: 'Blog' },
 ];
@@ -20,14 +22,16 @@ interface NavProfile {
   display_name: string | null;
   avatar_emoji: string;
   avatar_background_color_hex: string;
-  subscription_tier: string | null;
 }
 
-function UserMenu() {
-  const { user, loading, isAdmin, isPremium: authPremium, signIn, signOut } = useAuth();
+function UserMenu({ onNavigate }: { onNavigate: () => void }) {
+  const { user, loading, isAdmin, isPremium: authPremium, signIn, openSignIn, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [profile, setProfile] = useState<NavProfile | null>(null);
+  const [loadedProfile, setLoadedProfile] = useState<{ userId: string; data: NavProfile } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const userId = user?.id ?? null;
+  // Only show the profile that belongs to the signed-in user.
+  const profile = userId && loadedProfile?.userId === userId ? loadedProfile.data : null;
 
   const handleClickOutside = useCallback((e: MouseEvent) => {
     if (ref.current && !ref.current.contains(e.target as Node)) {
@@ -41,20 +45,17 @@ function UserMenu() {
   }, [handleClickOutside]);
 
   useEffect(() => {
-    if (!user) {
-      setProfile(null);
-      return;
-    }
+    if (!userId) return;
     const supabase = createClient();
     supabase
       .from('profiles')
-      .select('display_name, avatar_emoji, avatar_background_color_hex, subscription_tier')
-      .eq('id', user.id)
+      .select('display_name, avatar_emoji, avatar_background_color_hex')
+      .eq('id', userId)
       .single()
       .then(({ data }) => {
-        if (data) setProfile(data as NavProfile);
+        if (data) setLoadedProfile({ userId, data: data as NavProfile });
       });
-  }, [user]);
+  }, [userId]);
 
   if (loading) {
     return (
@@ -67,7 +68,7 @@ function UserMenu() {
       <div className="relative" ref={ref}>
         <button
           onClick={() => setMenuOpen((p) => !p)}
-          className="flex items-center gap-2 px-4 py-2 bg-white/[0.06] border border-border rounded-lg text-sm font-medium text-foreground hover:bg-white/10 transition-all"
+          className="flex items-center gap-2 px-4 py-2 whitespace-nowrap bg-white/[0.06] border border-border rounded-lg text-sm font-medium text-foreground hover:bg-white/10 transition-all"
         >
           <User className="w-4 h-4" />
           Sign In
@@ -85,12 +86,7 @@ function UserMenu() {
               }}
               className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-foreground-muted hover:text-foreground hover:bg-white/5 transition-colors"
             >
-              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-                <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" />
-                <path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                <path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-                <path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-              </svg>
+              <GoogleIcon />
               Google
             </button>
             <button
@@ -100,10 +96,19 @@ function UserMenu() {
               }}
               className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-foreground-muted hover:text-foreground hover:bg-white/5 transition-colors"
             >
-              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M17.05 20.28c-.98.95-2.05.88-3.08.4-1.09-.5-2.08-.48-3.24 0-1.44.62-2.2.44-3.06-.4C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z" />
-              </svg>
+              <AppleIcon />
               Apple
+            </button>
+            <button
+              onClick={() => {
+                openSignIn('email');
+                setMenuOpen(false);
+                onNavigate();
+              }}
+              className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-foreground-muted hover:text-foreground hover:bg-white/5 transition-colors"
+            >
+              <Mail className="w-4 h-4 shrink-0" />
+              Email
             </button>
           </div>
         )}
@@ -112,7 +117,8 @@ function UserMenu() {
   }
 
   const displayName = profile?.display_name ?? user.user_metadata?.display_name ?? user.email?.split('@')[0] ?? 'User';
-  const isPremium = profile?.subscription_tier === 'premium';
+  // Shared auth status covers lifetime Premium and expiry, unlike the raw tier.
+  const isPremium = authPremium;
   const avatarEmoji = profile?.avatar_emoji ?? '🎓';
   const avatarBg = profile?.avatar_background_color_hex ?? '4CAF50';
 
@@ -258,7 +264,7 @@ function ThemeMenu() {
 
 export function Navbar() {
   const pathname = usePathname();
-  const { isPremium, isAdmin } = useAuth();
+  const { loading, isPremium, isAdmin } = useAuth();
   const [open, setOpen] = useState(false);
 
   const isEditor = pathname.startsWith('/create/');
@@ -267,11 +273,12 @@ export function Navbar() {
 
   return (
     <>
-      <nav className="fixed top-0 left-0 right-0 z-50 px-6 backdrop-blur-xl bg-background/80 border-b border-border">
-        <div className="max-w-[1100px] mx-auto flex items-center justify-between h-16">
-          <Link href="/" className="flex items-center gap-3 no-underline">
+      <nav className="fixed top-0 left-0 right-0 z-50 px-6 lg:max-xl:px-4 backdrop-blur-xl bg-background/80 border-b border-border">
+        <div className="max-w-[1240px] mx-auto flex items-center justify-between gap-4 h-16">
+          <Link href="/" aria-label="Qurator home" className="flex items-center gap-3 no-underline">
             <QuratorLogo size={32} />
-            <span className="text-lg font-bold text-foreground tracking-tight">
+            {/* Wordmark hides on narrow desktops (lg to xl) so every tab fits on one line. */}
+            <span className="text-lg font-bold text-foreground tracking-tight lg:max-xl:hidden">
               Qurator
             </span>
           </Link>
@@ -290,13 +297,13 @@ export function Navbar() {
 
           <ul
             className={`${open ? 'flex' : 'hidden'
-              } lg:flex items-center gap-2 list-none absolute lg:static top-16 left-0 right-0 lg:top-auto flex-col lg:flex-row bg-background/98 lg:bg-transparent backdrop-blur-xl lg:backdrop-blur-none border-b lg:border-0 border-border p-4 lg:p-0`}
+              } lg:flex items-center gap-2 lg:gap-1 lg:max-xl:gap-0.5 list-none absolute lg:static top-16 left-0 right-0 lg:top-auto flex-col lg:flex-row bg-background/98 lg:bg-transparent backdrop-blur-xl lg:backdrop-blur-none border-b lg:border-0 border-border p-4 lg:p-0`}
           >
             {links.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className={`block px-4 py-2 rounded-lg text-sm font-medium transition-all ${pathname === link.href || (link.href === '/games' && pathname.startsWith('/games/'))
+                  className={`block px-3 lg:max-xl:px-2.5 py-2 rounded-lg text-sm font-medium text-center whitespace-nowrap transition-all ${pathname === link.href || ((link.href === '/games' || link.href === '/classroom') && pathname.startsWith(`${link.href}/`))
                     ? 'text-foreground bg-white/5'
                     : 'text-foreground-muted hover:text-foreground hover:bg-white/5'
                     }`}
@@ -306,11 +313,11 @@ export function Navbar() {
                 </Link>
               </li>
             ))}
-            {!isPremium && !isAdmin && (
+            {!loading && !isPremium && !isAdmin && (
               <li>
                 <Link
                   href="/premium"
-                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] text-sm font-semibold bg-yellow-400/15 text-yellow-400 border border-yellow-400/20 hover:bg-yellow-400/25 hover:-translate-y-0.5 transition-all ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-[10px] text-sm font-semibold whitespace-nowrap bg-yellow-400/15 text-yellow-400 border border-yellow-400/20 hover:bg-yellow-400/25 hover:-translate-y-0.5 transition-all ${
                     pathname === '/premium' ? 'ring-1 ring-yellow-400/40' : ''
                   }`}
                   onClick={() => setOpen(false)}
@@ -325,11 +332,11 @@ export function Navbar() {
                 href="https://www.quobby.com"
                 target="_blank"
                 rel="noopener"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] text-sm font-semibold bg-green/15 text-green border border-green/20 hover:bg-green/25 hover:-translate-y-0.5 transition-all"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[10px] text-sm font-semibold whitespace-nowrap bg-green/15 text-green border border-green/20 hover:bg-green/25 hover:-translate-y-0.5 transition-all"
                 onClick={() => setOpen(false)}
               >
                 <Download className="w-3.5 h-3.5" />
-                Get Quobby
+                <span className="lg:max-xl:sr-only">Get Quobby</span>
               </a>
               <span className="hidden lg:block absolute top-full left-1/2 -translate-x-1/2 mt-2 px-3 py-1.5 bg-green/10 border border-green/15 rounded-lg text-[0.7rem] font-medium text-green whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
                 Follow Qurator tutorials in the app!
@@ -340,17 +347,17 @@ export function Navbar() {
                 href="https://www.quobby.com/support"
                 target="_blank"
                 rel="noopener"
-                className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium text-foreground-muted hover:text-foreground hover:bg-white/5 transition-all"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap text-foreground-muted hover:text-foreground hover:bg-white/5 transition-all"
                 onClick={() => setOpen(false)}
               >
                 <HelpCircle className="w-3.5 h-3.5" />
-                Help
+                <span className="lg:max-xl:sr-only">Help</span>
               </a>
             </li>
             <li>
               <Link
                 href="/create"
-                className="inline-flex items-center gap-2 px-5 py-2 bg-accent text-black font-semibold rounded-[10px] text-sm transition-all hover:bg-accent-light hover:-translate-y-0.5 hover:shadow-[0_4px_20px_rgba(139,0,81,0.3)]"
+                className="inline-flex items-center gap-2 px-4 lg:max-xl:px-3 py-2 whitespace-nowrap bg-accent text-black font-semibold rounded-[10px] text-sm transition-all hover:bg-accent-light hover:-translate-y-0.5 hover:shadow-[0_4px_20px_rgba(139,0,81,0.3)]"
                 onClick={() => setOpen(false)}
               >
                 Start Creating
@@ -360,7 +367,7 @@ export function Navbar() {
               <ThemeMenu />
             </li>
             <li className="lg:ml-2">
-              <UserMenu />
+              <UserMenu onNavigate={() => setOpen(false)} />
             </li>
           </ul>
         </div>

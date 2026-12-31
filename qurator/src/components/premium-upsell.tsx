@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   Crown,
   Loader2,
+  Mail,
   X,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -22,7 +23,7 @@ interface Props {
 }
 
 export function PremiumUpsell({ onClose, feature }: Props) {
-  const { user, signIn } = useAuth();
+  const { user, signIn, openSignIn } = useAuth();
   const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { pricing } = usePremiumPricing();
@@ -181,6 +182,13 @@ export function PremiumUpsell({ onClose, feature }: Props) {
                 >
                   <Crown className="w-3.5 h-3.5" />
                   Continue with Apple to Start Free Trial
+                </button>
+                <button
+                  onClick={() => openSignIn('email')}
+                  className="w-full px-4 py-2.5 text-xs font-semibold text-yellow-400 bg-yellow-400/10 border border-yellow-400/20 rounded-xl hover:bg-yellow-400/20 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  Continue with email to Start Free Trial
                 </button>
               </>
             )}

@@ -229,7 +229,10 @@ export function TutorialPreview() {
   );
 
   const currentStepId = history.length > 0 ? history[history.length - 1] : startStep?.id;
-  const step = steps.find((s) => s.id === currentStepId && s.step_type === 'content');
+  const step = useMemo(
+    () => steps.find((s) => s.id === currentStepId && s.step_type === 'content'),
+    [steps, currentStepId]
+  );
   const content = step?.content_json;
   const hasQuiz = !!content?.interactive;
   const isChecklist = content?.interactive?.type === 'checklist';
@@ -252,15 +255,17 @@ export function TutorialPreview() {
   const canAdvance = !hasQuiz || isChecklist || quizCompleted;
   const isTerminal = !hasBranching && !nextStepId;
 
+  const body = content?.body;
   const bodyParts = useMemo(() => {
-    if (!content?.body) return [];
-    return parseMarkdownLite(interpolateVariables(content.body, varState));
-  }, [content?.body, varState]);
+    if (!body) return [];
+    return parseMarkdownLite(interpolateVariables(body, varState));
+  }, [body, varState]);
 
+  const tip = content?.tip;
   const tipParts = useMemo(() => {
-    if (!content?.tip) return [];
-    return parseMarkdownLite(interpolateVariables(content.tip, varState));
-  }, [content?.tip, varState]);
+    if (!tip) return [];
+    return parseMarkdownLite(interpolateVariables(tip, varState));
+  }, [tip, varState]);
 
   const handleQuizComplete = useCallback(() => {
     if (currentStepId) {

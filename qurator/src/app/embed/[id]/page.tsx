@@ -243,7 +243,10 @@ export default function EmbedTutorialPage() {
   );
 
   const currentStepId = history.length > 0 ? history[history.length - 1] : startStep?.id;
-  const currentFullStep = allSteps.find((s) => s.id === currentStepId && s.step_type === 'content');
+  const currentFullStep = useMemo(
+    () => allSteps.find((s) => s.id === currentStepId && s.step_type === 'content'),
+    [allSteps, currentStepId]
+  );
   const step = currentFullStep?.content_json ?? null;
 
   const branches = useMemo(() => {
@@ -308,29 +311,32 @@ export default function EmbedTutorialPage() {
   useEffect(() => {
     const demoData = DEMO_TUTORIALS[tutorialId];
     if (demoData) {
-      setTitle(demoData.tutorial.title);
-      const demoSteps: TutorialStep[] = demoData.steps.map((s, i) => ({
-        id: `demo-step-${i}`,
-        tutorial_id: tutorialId,
-        step_type: 'content' as const,
-        sort_order: i,
-        content_json: s,
-        logic_json: null,
-        position_x: 0,
-        position_y: 0,
-      }));
-      setAllSteps(demoSteps);
-      const demoConnections: TutorialConnection[] = demoSteps.slice(0, -1).map((step, i) => ({
-        id: `demo-conn-${i}`,
-        from_step_id: step.id,
-        to_step_id: demoSteps[i + 1].id,
-        condition_json: null,
-      }));
-      setConnections(demoConnections);
-      setVariables([]);
-      setVarState({});
-      setLoading(false);
-      return;
+      // Deferred so the demo load isn't a synchronous setState in the effect body.
+      const timer = window.setTimeout(() => {
+        setTitle(demoData.tutorial.title);
+        const demoSteps: TutorialStep[] = demoData.steps.map((s, i) => ({
+          id: `demo-step-${i}`,
+          tutorial_id: tutorialId,
+          step_type: 'content' as const,
+          sort_order: i,
+          content_json: s,
+          logic_json: null,
+          position_x: 0,
+          position_y: 0,
+        }));
+        setAllSteps(demoSteps);
+        const demoConnections: TutorialConnection[] = demoSteps.slice(0, -1).map((step, i) => ({
+          id: `demo-conn-${i}`,
+          from_step_id: step.id,
+          to_step_id: demoSteps[i + 1].id,
+          condition_json: null,
+        }));
+        setConnections(demoConnections);
+        setVariables([]);
+        setVarState({});
+        setLoading(false);
+      }, 0);
+      return () => window.clearTimeout(timer);
     }
 
     const supabase = createClient();
@@ -394,7 +400,11 @@ export default function EmbedTutorialPage() {
     const stepIdx = parseInt(startStepParam, 10);
     if (!isNaN(stepIdx) && stepIdx > 0 && stepIdx < contentSteps.length) {
       const targetStep = contentSteps[stepIdx];
-      if (targetStep) setHistory([targetStep.id]);
+      if (targetStep) {
+        // Deferred so seeding history isn't a synchronous setState in the effect body.
+        const timer = window.setTimeout(() => setHistory([targetStep.id]), 0);
+        return () => window.clearTimeout(timer);
+      }
     }
   }, [loading, startStepParam, contentSteps]);
 

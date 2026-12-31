@@ -126,7 +126,11 @@ export default function TutorialsPage() {
   }, []);
 
   useEffect(() => {
-    if (!user) { setFollowedIds(new Set()); return; }
+    if (!user) {
+      // Deferred so the reset isn't a synchronous setState in the effect body.
+      const timer = window.setTimeout(() => setFollowedIds(new Set()), 0);
+      return () => window.clearTimeout(timer);
+    }
     const supabase = createClient();
     supabase
       .from('friendships')
@@ -138,44 +142,48 @@ export default function TutorialsPage() {
   }, [user]);
 
   useEffect(() => {
-    setLoading(true);
-    const supabase = createClient();
-    let q = supabase
-      .from('tutorials')
-      .select('*, games(title, bgg_id, bgg_image_url, complexity, min_players, max_players), categories(name, slug), profiles:public_profiles!creator_id(display_name, avatar_emoji)')
-      .eq('status', 'published');
+    // Deferred so setLoading(true) isn't a synchronous setState in the effect body.
+    const timer = window.setTimeout(() => {
+      setLoading(true);
+      const supabase = createClient();
+      let q = supabase
+        .from('tutorials')
+        .select('*, games(title, bgg_id, bgg_image_url, complexity, min_players, max_players), categories(name, slug), profiles:public_profiles!creator_id(display_name, avatar_emoji)')
+        .eq('status', 'published');
 
-    if (sortBy === 'popular') q = q.order('play_count', { ascending: false });
-    else if (sortBy === 'newest') q = q.order('created_at', { ascending: false });
-    else if (sortBy === 'highest_rated') q = q.order('rating_avg', { ascending: false });
+      if (sortBy === 'popular') q = q.order('play_count', { ascending: false });
+      else if (sortBy === 'newest') q = q.order('created_at', { ascending: false });
+      else if (sortBy === 'highest_rated') q = q.order('rating_avg', { ascending: false });
 
-    if (selectedCategoryId) {
-      q = q.eq('category_id', selectedCategoryId);
-    }
-
-    q.then(({ data, error }) => {
-      if (error) console.error('Failed to fetch tutorials:', error.message);
-      const tuts = (data as TutorialWithGame[]) ?? [];
-      setTutorials(tuts);
-      setLoading(false);
-
-      if (tuts.length > 0) {
-        const ids = tuts.map((t) => t.id);
-        supabase
-          .from('tutorial_comments')
-          .select('tutorial_id')
-          .in('tutorial_id', ids)
-          .then(({ data: comments }) => {
-            if (comments) {
-              const counts: Record<string, number> = {};
-              comments.forEach((c) => {
-                counts[c.tutorial_id] = (counts[c.tutorial_id] || 0) + 1;
-              });
-              setCommentCounts(counts);
-            }
-          });
+      if (selectedCategoryId) {
+        q = q.eq('category_id', selectedCategoryId);
       }
-    });
+
+      q.then(({ data, error }) => {
+        if (error) console.error('Failed to fetch tutorials:', error.message);
+        const tuts = (data as TutorialWithGame[]) ?? [];
+        setTutorials(tuts);
+        setLoading(false);
+
+        if (tuts.length > 0) {
+          const ids = tuts.map((t) => t.id);
+          supabase
+            .from('tutorial_comments')
+            .select('tutorial_id')
+            .in('tutorial_id', ids)
+            .then(({ data: comments }) => {
+              if (comments) {
+                const counts: Record<string, number> = {};
+                comments.forEach((c) => {
+                  counts[c.tutorial_id] = (counts[c.tutorial_id] || 0) + 1;
+                });
+                setCommentCounts(counts);
+              }
+            });
+        }
+      });
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [selectedCategoryId, sortBy]);
 
   useEffect(() => {

@@ -859,7 +859,10 @@ export function BoardView({ config, className }: BoardViewProps) {
   useEffect(() => {
     if (!isCustomCanvas || !hasTextElements) return;
     const mq = window.matchMedia('(max-width: 768px)');
-    if (mq.matches) setShowLabels(false);
+    if (!mq.matches) return;
+    // Deferred so this isn't a synchronous setState in the effect body.
+    const timer = window.setTimeout(() => setShowLabels(false), 0);
+    return () => window.clearTimeout(timer);
   }, [isCustomCanvas, hasTextElements]);
 
   return (

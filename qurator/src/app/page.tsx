@@ -350,7 +350,7 @@ export default async function Home() {
             </h2>
             <p className="text-lg text-foreground-muted max-w-[560px] mx-auto">
               Bigger video uploads, video splitting, analytics, unlimited decks, notes and
-              mind maps, classroom quizzes and up to 35% off paid tutorials - one
+              mind maps, Classroom and up to 35% off paid tutorials - one
               subscription across Qurator and the Quobby app.
             </p>
           </div>

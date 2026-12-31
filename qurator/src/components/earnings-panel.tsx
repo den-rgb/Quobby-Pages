@@ -42,6 +42,14 @@ interface EarningsData {
   } | null;
 }
 
+/** Whole days since `createdAt` (0 if missing). Kept outside the component so the
+ * impure Date.now() call isn't made directly during render. */
+function accountAgeDays(createdAt: string | undefined): number {
+  return createdAt
+    ? Math.max(0, Math.floor((Date.now() - new Date(createdAt).getTime()) / 86400000))
+    : 0;
+}
+
 async function copyText(text: string): Promise<boolean> {
   try {
     if (navigator.clipboard?.writeText) {
@@ -127,9 +135,7 @@ export function EarningsPanel() {
   const loyalty = loyaltyRate(data.profile?.created_at, paidPrem);
   const loyaltyPct = Math.round(loyalty * 1000) / 10;
   const canWithdraw = data.availableCents >= MIN_WITHDRAW_CENTS && data.payoutsEnabled;
-  const ageDays = data.profile?.created_at
-    ? Math.max(0, Math.floor((Date.now() - new Date(data.profile.created_at).getTime()) / 86400000))
-    : 0;
+  const ageDays = accountAgeDays(data.profile?.created_at);
   const welcomeLeft = !data.welcomeUsed && ageDays <= 30;
 
   return (

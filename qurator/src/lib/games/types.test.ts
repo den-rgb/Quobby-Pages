@@ -23,3 +23,72 @@ test('groups Letter Ledger wins into one through eight attempt buckets', () => {
   assert.equal(typeof distribution, 'function');
   assert.deepEqual(distribution?.([1, 1, 3, 8, 9, null, 0]), [2, 0, 1, 0, 0, 0, 0, 1]);
 });
+
+test('rebuilds a finished round from a stored completion', () => {
+  const rebuild = (gameTypes as {
+    completedRoundFromStored?: (
+      challenge: { game: string; challengeId: string; date: string },
+      outcome: string,
+      stored: unknown,
+      distribution?: number[],
+    ) => Record<string, unknown> | undefined;
+  }).completedRoundFromStored;
+
+  assert.equal(typeof rebuild, 'function');
+  const challenge = { game: 'letter-ledger', challengeId: 'qurator:letter-ledger:2026-12-31', date: '2026-12-31' };
+  const feedback = [{ guess: 'crane', green: 5, yellow: 0, red: 0, marks: ['green', 'green', 'green', 'green', 'green'] }];
+  assert.deepEqual(rebuild?.(challenge, 'won', { attempts: 1, answer: 'crane', feedback }, [1, 0, 0, 0, 0, 0, 0, 0]), {
+    ended: true,
+    game: 'letter-ledger',
+    challengeId: 'qurator:letter-ledger:2026-12-31',
+    date: '2026-12-31',
+    outcome: 'won',
+    attempts: 1,
+    answer: 'crane',
+    feedback,
+    claimable: false,
+    rewardPending: false,
+    rewarded: true,
+    alreadyRewarded: true,
+    xpAwarded: 0,
+    letterLedgerWinDistribution: [1, 0, 0, 0, 0, 0, 0, 0],
+  });
+  assert.equal(rebuild?.(challenge, 'won', null), undefined);
+  assert.equal(rebuild?.(challenge, 'lost', { attempts: 3, answer: 'crane' }), undefined);
+});
+
+test('rebuilds a Letter Ledger win without a stored round from its attempt count', () => {
+  const legacy = (gameTypes as {
+    legacyLetterLedgerRound?: (
+      challenge: { game: string; challengeId: string; date: string },
+      outcome: string,
+      attemptCount: unknown,
+      answer: unknown,
+      distribution?: number[],
+    ) => Record<string, unknown> | undefined;
+  }).legacyLetterLedgerRound;
+
+  assert.equal(typeof legacy, 'function');
+  const challenge = { game: 'letter-ledger', challengeId: 'qurator:letter-ledger:2026-12-31', date: '2026-12-31' };
+  assert.deepEqual(legacy?.(challenge, 'won', 6, 'CRANE', [0, 0, 0, 0, 1, 2, 0, 0]), {
+    ended: true,
+    game: 'letter-ledger',
+    challengeId: 'qurator:letter-ledger:2026-12-31',
+    date: '2026-12-31',
+    outcome: 'won',
+    attempts: 6,
+    answer: 'crane',
+    feedback: [],
+    claimable: false,
+    rewardPending: false,
+    rewarded: true,
+    alreadyRewarded: true,
+    xpAwarded: 0,
+    letterLedgerWinDistribution: [0, 0, 0, 0, 1, 2, 0, 0],
+  });
+  assert.equal(legacy?.(challenge, 'lost', 6, 'crane'), undefined);
+  assert.equal(legacy?.(challenge, 'won', null, 'crane'), undefined);
+  assert.equal(legacy?.(challenge, 'won', 9, 'crane'), undefined);
+  assert.equal(legacy?.(challenge, 'won', 3, ''), undefined);
+  assert.equal(legacy?.({ ...challenge, game: 'riddle-master' }, 'won', 3, 'echo'), undefined);
+});

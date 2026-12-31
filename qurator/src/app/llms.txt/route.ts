@@ -47,7 +47,7 @@ Qurator is built by the Quobby team and complements the Quobby mobile app.
 - **Sell Tutorials**: Creators can set a EUR price (€2.00–€49.99), keep 90% of the amount paid, and withdraw via Stripe Express (minimum €20) after a 14-day hold. Checkout is on the web.
 - **Premium Loyalty**: Paying Quobby Premium members (not trial) get 5–35% off paid tutorials, growing with account age. Accounts in their first 30 days can claim one tutorial of €5 or less for free.
 - **Free to Use**: Creating and following free tutorials is free. Premium adds video splitting, analytics, and the tutorial loyalty discount.
-- **Premium Pricing**: ${premiumPricingLine} Premium includes unlimited decks, notes, mind maps and document scans, classroom quizzes with Teacher Mode, priority support, and up to 35% off paid Qurator tutorials.
+- **Premium Pricing**: ${premiumPricingLine} Premium includes unlimited decks, notes, mind maps and document scans, Classroom, priority support, and up to 35% off paid Qurator tutorials.
 - **Original Daily Games**: Play shared daily word, number, and riddle challenges in Qurator. Players can choose one mode; signed-in results can add XP to the Quobby profile and contribute to a separate Games streak.
 
 ## Who Should Use Qurator?
@@ -97,7 +97,8 @@ Quobby (https://www.quobby.com) is an all-in-one study app designed to make lear
 - **Handwritten Notes**: Create notes with pen, pencil, marker, and highlighter tools. Use templates, shapes, rulers, and themed backgrounds. Export as image or PDF.
 - **Habit Tracker**: Build study habits with daily tracking, streaks, and calendar views.
 - **Focus Timer**: Pomodoro and Full Block mode with app blocking. Track on Lock Screen and Dynamic Island via Live Activity (iOS).
-- **Group Study**: Challenge friends in real-time sessions with a 6-digit code. Private Sessions and Classroom Quizzes with live leaderboards and Teacher Mode.
+- **Group Study**: Challenge friends in real-time sessions with a 6-digit code. Private Sessions and group quizzes with live leaderboards and Teacher Mode (free).
+- **Classroom (Premium)**: Teachers create classrooms, share decks, set quizzes and maths tasks, and track each student's progress. Students join with a code. Synced between the iOS and Android apps and the Qurator website.
 - **Mind Maps**: Visualise and organise knowledge with interactive mind maps.
 - **Gamification**: XP, levels, 25 achievements, global leaderboards, daily challenges, and daily prize boxes with themes, avatars, frames, and boosts.
 - **Import**: Import from Anki, Quizlet, or CSV/JSON files.
@@ -122,7 +123,7 @@ Quobby (https://www.quobby.com) is an all-in-one study app designed to make lear
 
 ## Pricing
 
-Free to download and use. ${premiumPricingLine} Premium unlocks cloud sync, unlimited decks, notes, mind maps and document scans, AI generation, classroom quizzes with Teacher Mode, priority customer support, up to 35% off paid Qurator tutorials, and more.
+Free to download and use. ${premiumPricingLine} Premium unlocks cloud sync, unlimited decks, notes, mind maps and document scans, AI generation, Classroom, priority customer support, up to 35% off paid Qurator tutorials, and more.
 
 ## Contact
 

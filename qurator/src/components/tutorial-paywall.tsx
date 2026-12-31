@@ -18,7 +18,7 @@ export function TutorialPaywall({
   quote: TutorialQuote | null;
   onUnlocked: () => void;
 }) {
-  const { user, signIn } = useAuth();
+  const { user, openSignIn } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [agreed, setAgreed] = useState(false);
@@ -29,7 +29,7 @@ export function TutorialPaywall({
 
   async function buy() {
     if (!user) {
-      signIn();
+      openSignIn();
       return;
     }
     if (!agreed) {

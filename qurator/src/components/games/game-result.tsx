@@ -13,7 +13,7 @@ const GAME_TITLES: Record<GameKey, string> = {
 };
 
 export function GameResult({ result, practice = false }: { result: RoundResult; practice?: boolean }) {
-  const { user, signIn } = useAuth();
+  const { user, signIn, openSignIn } = useAuth();
   const [shareLabel, setShareLabel] = useState('Share result');
   const solved = result.outcome === 'won';
 
@@ -120,6 +120,9 @@ export function GameResult({ result, practice = false }: { result: RoundResult; 
             </button>
             <button type="button" onClick={() => void signIn('apple')} className="px-4 py-2.5 rounded-lg bg-white/[0.06] border border-white/[0.08] text-sm font-semibold text-foreground hover:bg-white/10 transition-colors">
               Continue with Apple
+            </button>
+            <button type="button" onClick={() => openSignIn('email')} className="px-4 py-2.5 rounded-lg bg-white/[0.06] border border-white/[0.08] text-sm font-semibold text-foreground hover:bg-white/10 transition-colors">
+              Continue with email
             </button>
           </div>
         </div>

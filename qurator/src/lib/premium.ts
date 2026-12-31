@@ -62,8 +62,8 @@ export const PREMIUM_FEATURES = [
   },
   {
     category: 'Quobby App',
-    title: 'Classroom quizzes',
-    description: 'Run classroom quizzes with live leaderboards and Teacher Mode.',
+    title: 'Classroom',
+    description: 'Create and join classrooms: share decks, set quizzes and maths tasks, and track progress in the app and on the web.',
   },
   {
     category: 'Quobby App',

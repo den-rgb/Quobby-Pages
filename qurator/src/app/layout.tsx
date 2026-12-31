@@ -1,3 +1,4 @@
+import { SignInDialog } from '@/components/auth/sign-in-dialog';
 import { Footer } from '@/components/layout/footer';
 import { PremiumNudge } from '@/components/premium-nudge';
 import { Navbar } from '@/components/layout/navbar';
@@ -109,6 +110,7 @@ export default function RootLayout({
             <main className="flex-1 pt-16">{children}</main>
             <Footer />
             <PremiumNudge />
+            <SignInDialog />
           </ThemeProvider>
         </AuthProvider>
         <Analytics />

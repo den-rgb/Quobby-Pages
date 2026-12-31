@@ -167,8 +167,88 @@ export function letterLedgerWinDistribution(attempts: Array<number | null | unde
   return buckets;
 }
 
+export interface ProfileGameCompletion {
+  outcome: GameOutcome;
+  /** The finished round, when it was stored with the completion. */
+  round?: CompletedRound;
+}
+
+/** Same shape as the terminal `/api/games/round` response. */
+export type CompletedRound = RoundResult & { ended: true };
+
 export interface DailyGameResponse extends PublicChallenge {
-  profileCompletion: null | { outcome: GameOutcome };
+  profileCompletion: null | ProfileGameCompletion;
+}
+
+/** The finished round persisted in `qurator_game_completions.round_result`. */
+export interface StoredRoundResult {
+  attempts: number;
+  answer: string;
+  solution?: string;
+  feedback: GuessFeedback;
+}
+
+/**
+ * Rebuilds the terminal round response from a stored completion so a reopened
+ * game shows the same board and result as when it was finished.
+ */
+export function completedRoundFromStored(
+  challenge: Pick<PublicChallenge, 'game' | 'challengeId' | 'date'>,
+  outcome: GameOutcome,
+  stored: unknown,
+  letterLedgerWinDistribution?: number[],
+): CompletedRound | undefined {
+  if (!stored || typeof stored !== 'object') return undefined;
+  const round = stored as Partial<StoredRoundResult>;
+  if (
+    typeof round.attempts !== 'number' ||
+    typeof round.answer !== 'string' ||
+    !Array.isArray(round.feedback)
+  ) {
+    return undefined;
+  }
+  return {
+    ended: true,
+    game: challenge.game,
+    challengeId: challenge.challengeId,
+    date: challenge.date,
+    outcome,
+    attempts: round.attempts,
+    answer: round.answer,
+    ...(typeof round.solution === 'string' ? { solution: round.solution } : {}),
+    feedback: round.feedback as GuessFeedback,
+    claimable: false,
+    rewardPending: false,
+    rewarded: true,
+    alreadyRewarded: true,
+    xpAwarded: 0,
+    ...(letterLedgerWinDistribution ? { letterLedgerWinDistribution } : {}),
+  };
+}
+
+/**
+ * Letter Ledger wins recorded without a stored round (before `round_result`
+ * existed, or when saving it failed) still keep the attempt count, so the
+ * result and win history can be shown without the per-guess board.
+ */
+export function legacyLetterLedgerRound(
+  challenge: Pick<PublicChallenge, 'game' | 'challengeId' | 'date'>,
+  outcome: GameOutcome,
+  attemptCount: unknown,
+  answer: unknown,
+  letterLedgerWinDistribution?: number[],
+): CompletedRound | undefined {
+  if (challenge.game !== 'letter-ledger' || outcome !== 'won') return undefined;
+  if (typeof attemptCount !== 'number' || !Number.isInteger(attemptCount) || attemptCount < 1 || attemptCount > 8) {
+    return undefined;
+  }
+  if (typeof answer !== 'string' || answer.trim() === '') return undefined;
+  return completedRoundFromStored(
+    challenge,
+    outcome,
+    { attempts: attemptCount, answer: answer.toLowerCase(), feedback: [] },
+    letterLedgerWinDistribution,
+  );
 }
 
 export interface GameArchiveEntry {

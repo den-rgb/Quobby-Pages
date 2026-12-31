@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-// @ts-expect-error Node's strip-types test runner needs the explicit .ts extension.
 import {
   automaticLetterLedgerRedMark,
   canSubmitLetterLedgerGuess,
@@ -9,6 +8,7 @@ import {
   letterLedgerManualMarking,
   normalizeLetterLedgerGuess,
   resolveLetterLedgerMarks,
+// @ts-expect-error Node's strip-types test runner needs the explicit .ts extension.
 } from './letter-ledger-state.ts';
 
 test('uses server letter marks and supports legacy all-red feedback', () => {

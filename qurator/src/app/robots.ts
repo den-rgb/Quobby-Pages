@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/api/', '/profile', '/create/', '/premium/', '/admin'],
+        disallow: ['/api/', '/profile', '/create/', '/premium/', '/admin', '/classroom'],
       },
       {
         userAgent: [
@@ -20,7 +20,7 @@ export default function robots(): MetadataRoute.Robots {
           'Cohere-AI',
         ],
         allow: ['/', '/llms.txt'],
-        disallow: ['/api/', '/profile', '/create/', '/premium/', '/admin'],
+        disallow: ['/api/', '/profile', '/create/', '/premium/', '/admin', '/classroom'],
       },
     ],
     sitemap: 'https://qurator.quobby.com/sitemap.xml',

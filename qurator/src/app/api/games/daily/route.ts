@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
     // block on the profile's completion for that date.
     const profileId = practiceDate ? null : await getSignedInProfileId(request);
     const profileCompletion = profileId
-      ? await getProfileGameCompletion(profileId, game, challenge.date)
+      ? await getProfileGameCompletion(profileId, challenge)
       : null;
     return NextResponse.json({ ...toPublicChallenge(challenge), profileCompletion } satisfies DailyGameResponse, {
       headers: { 'Cache-Control': 'no-store' },

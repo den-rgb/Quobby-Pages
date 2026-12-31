@@ -13,6 +13,8 @@ import { createClient } from './supabase/client';
 import { hasActivePremium } from './premium';
 
 type OAuthProvider = 'google' | 'apple';
+/** Which sign-in dialog is open: the provider chooser, or the email-code form. */
+export type SignInDialogMode = 'choose' | 'email';
 
 interface AuthContextValue {
   user: User | null;
@@ -22,6 +24,9 @@ interface AuthContextValue {
   hasBillingPremium: boolean;
   signIn: (provider?: OAuthProvider) => Promise<void>;
   signOut: () => Promise<void>;
+  signInDialog: SignInDialogMode | null;
+  openSignIn: (mode?: SignInDialogMode) => void;
+  closeSignIn: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue>({
@@ -32,13 +37,30 @@ const AuthContext = createContext<AuthContextValue>({
   hasBillingPremium: false,
   signIn: async () => { },
   signOut: async () => { },
+  signInDialog: null,
+  openSignIn: () => { },
+  closeSignIn: () => { },
 });
+
+/** Cap on how long the premium/admin checks can hold the app in its loading state. */
+const STATUS_TIMEOUT_MS = 8000;
+
+interface AccountStatus {
+  userId: string;
+  premium: boolean;
+  admin: boolean;
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [premium, setPremium] = useState(false);
-  const [admin, setAdmin] = useState(false);
+  const [sessionLoading, setSessionLoading] = useState(true);
+  // Keyed by user id so a previous account's status is never applied to the current one.
+  const [status, setStatus] = useState<AccountStatus | null>(null);
+  const [statusVersion, setStatusVersion] = useState(0);
+  const [signInDialog, setSignInDialog] = useState<SignInDialogMode | null>(null);
+  const openSignIn = useCallback((mode: SignInDialogMode = 'choose') => setSignInDialog(mode), []);
+  const closeSignIn = useCallback(() => setSignInDialog(null), []);
+  const userId = user?.id ?? null;
 
   useEffect(() => {
     const supabase = createClient();
@@ -49,40 +71,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
-      setLoading(false);
+      setSessionLoading(false);
     });
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       setUser(session?.user ?? null);
-      setLoading(false);
+      setSessionLoading(false);
+      // A sign-in from anywhere (incl. another tab) dismisses the sign-in dialog,
+      // so it can't reappear later on sign-out.
+      if (event === 'SIGNED_IN') setSignInDialog(null);
+      // Re-check premium in the background (e.g. after checkout) without
+      // flipping back to loading, since the current status stays valid meanwhile.
+      if (event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') setStatusVersion((v) => v + 1);
     });
 
     return () => subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
-    if (!user) {
-      setPremium(false);
-      setAdmin(false);
-      return;
-    }
+    if (!userId) return;
+    let cancelled = false;
     const supabase = createClient();
-    supabase
+    const premiumCheck = supabase
       .from('profiles')
       .select('subscription_tier, has_lifetime_premium, subscription_expires_at')
-      .eq('id', user.id)
+      .eq('id', userId)
+      .abortSignal(AbortSignal.timeout(STATUS_TIMEOUT_MS))
       .single()
-      .then(({ data }) => {
-        setPremium(hasActivePremium(data ?? {}));
-      });
-
-    fetch('/api/me')
+      .then(({ data }) => hasActivePremium(data ?? {}), () => false);
+    const adminCheck = fetch('/api/me', { signal: AbortSignal.timeout(STATUS_TIMEOUT_MS) })
       .then((r) => r.json())
-      .then((data) => setAdmin(!!data?.isAdmin))
-      .catch(() => setAdmin(false));
-  }, [user]);
+      .then((data) => !!data?.isAdmin)
+      .catch(() => false);
+
+    void Promise.all([premiumCheck, adminCheck]).then(([premium, admin]) => {
+      if (!cancelled) setStatus({ userId, premium, admin });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, statusVersion]);
 
   const signIn = useCallback(async (provider: OAuthProvider = 'google') => {
     const supabase = createClient();
@@ -104,15 +134,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const supabase = createClient();
     await supabase.auth.signOut();
     setUser(null);
-    setPremium(false);
-    setAdmin(false);
+    setStatus(null);
   }, []);
 
-  const isAdmin = admin;
+  // Stay loading until the signed-in user's premium/admin status is known, so
+  // premium gates and nudges don't act on a provisional "not premium".
+  const currentStatus = userId && status?.userId === userId ? status : null;
+  const loading = sessionLoading || (userId !== null && currentStatus === null);
+  const premium = currentStatus?.premium ?? false;
+  const isAdmin = currentStatus?.admin ?? false;
   const isPremium = premium || isAdmin;
 
   return (
-    <AuthContext.Provider value={{ user, loading, isAdmin, isPremium, hasBillingPremium: premium, signIn, signOut }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        isAdmin,
+        isPremium,
+        hasBillingPremium: premium,
+        signIn,
+        signOut,
+        signInDialog,
+        openSignIn,
+        closeSignIn,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

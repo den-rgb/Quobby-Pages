@@ -11,7 +11,8 @@ test('content studio migration creates private storage and atomic claim function
     'CREATE OR REPLACE FUNCTION public.content_studio_claim_job',
     'ENABLE ROW LEVEL SECURITY',
   ]) assert.match(sql, new RegExp(required.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.doesNotMatch(sql, /CREATE POLICY[^;]+FOR SELECT\s+USING \(true\)/s);
+  // No `s` flag needed: the pattern has no `.`, and `[^;]` and `\s` already match newlines.
+  assert.doesNotMatch(sql, /CREATE POLICY[^;]+FOR SELECT\s+USING \(true\)/);
 });
 
 test('lease cleanup skips locked expired rows before updating either queue', async () => {

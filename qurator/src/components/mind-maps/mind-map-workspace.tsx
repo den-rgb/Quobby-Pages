@@ -107,7 +107,7 @@ function mapImageToBase64(file: File): Promise<string> {
 }
 
 export function MindMapWorkspace({ mapId }: { mapId?: string }) {
-  const { user, loading: authLoading, hasBillingPremium: isPremium, signIn } = useAuth();
+  const { user, loading: authLoading, hasBillingPremium: isPremium, openSignIn } = useAuth();
   const router = useRouter();
   const [maps, setMaps] = useState<MindMap[]>([]);
   const [map, setMap] = useState<MindMap | null>(null);
@@ -574,7 +574,7 @@ export function MindMapWorkspace({ mapId }: { mapId?: string }) {
   };
 
   if (authLoading || (user && isPremium && loading)) return <WorkspaceLoading />;
-  if (!user) return <SignInGate onSignIn={() => signIn('google')} />;
+  if (!user) return <SignInGate onSignIn={() => openSignIn()} />;
   if (!isPremium) return <PremiumGate onUpgrade={() => setShowUpsell(true)} />;
   if (!mapId) return (
     <MindMapLibrary

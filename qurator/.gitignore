@@ -56,3 +56,4 @@ AGENTS.md
 !supabase/migrations/20261027000000_qurator_games_hub.sql
 !supabase/migrations/20261101000000_qurator_game_verified_words.sql
 !supabase/migrations/20261109000000_letter_ledger_completion_insights.sql
+!supabase/migrations/20261231000000_game_completion_round_result.sql

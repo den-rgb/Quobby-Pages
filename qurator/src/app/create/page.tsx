@@ -73,7 +73,7 @@ function gameFromRow(g: Record<string, unknown>): BGGSearchResult {
 }
 
 export default function CreatePage() {
-  const { user, signIn, isAdmin } = useAuth();
+  const { user, openSignIn, isAdmin } = useAuth();
   const router = useRouter();
 
   const [categories, setCategories] = useState<Category[]>([]);
@@ -222,7 +222,7 @@ export default function CreatePage() {
 
   const handleCreate = useCallback(() => {
     if (!user) {
-      signIn();
+      openSignIn();
       return;
     }
     if (!tutorialTitle.trim() || !selectedCategory) return;
@@ -244,7 +244,7 @@ export default function CreatePage() {
     }
 
     router.push(`/create/new?${params.toString()}`);
-  }, [selectedGame, selectedCategory, tutorialTitle, router, user, signIn]);
+  }, [selectedGame, selectedCategory, tutorialTitle, router, user, openSignIn]);
 
   const isBoardGames = selectedCategory?.slug === 'board-games';
 
@@ -507,7 +507,7 @@ export default function CreatePage() {
                   <p className="text-sm text-foreground">Sign in to save your tutorial</p>
                   <p className="text-xs text-foreground-muted">You can explore the editor, but you&apos;ll need an account to save and publish.</p>
                 </div>
-                <button onClick={() => signIn()} className="px-4 py-1.5 bg-accent text-black text-xs font-semibold rounded-lg hover:bg-accent-light transition-colors shrink-0">
+                <button onClick={() => openSignIn()} className="px-4 py-1.5 bg-accent text-black text-xs font-semibold rounded-lg hover:bg-accent-light transition-colors shrink-0">
                   Sign In
                 </button>
               </div>
@@ -559,7 +559,7 @@ export default function CreatePage() {
                   <p className="text-sm text-foreground">Sign in to save your tutorial</p>
                   <p className="text-xs text-foreground-muted">You can explore the editor, but you&apos;ll need an account to save and publish.</p>
                 </div>
-                <button onClick={() => signIn()} className="px-4 py-1.5 bg-accent text-black text-xs font-semibold rounded-lg hover:bg-accent-light transition-colors shrink-0">
+                <button onClick={() => openSignIn()} className="px-4 py-1.5 bg-accent text-black text-xs font-semibold rounded-lg hover:bg-accent-light transition-colors shrink-0">
                   Sign In
                 </button>
               </div>
